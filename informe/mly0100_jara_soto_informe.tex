@@ -1,0 +1,3230 @@
+%=====================================================================
+% MLY0100 - Examen Transversal
+% Caso Semestral: Hotel Booking Demand (CRISP-DM, Fases 1 a 5)
+% Autores: Antonio Jara, Florencia Soto
+%=====================================================================
+\documentclass[letterpaper]{article}
+
+%------------------- Codificación e idioma ---------------------------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla,es-noshorthands]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\emergencystretch=1.5em
+\DeclareTextCommandDefault{\_}{\textunderscore\allowbreak}
+
+%------------------- Geometría y márgenes ----------------------------
+\usepackage[letterpaper,margin=2.5cm]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+
+%------------------- Flotantes y tablas ------------------------------
+\usepackage{float}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{textcomp}
+\usepackage{array}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf}
+\graphicspath{{../notebook/figuras/}}
+
+%------------------- Listados de código ------------------------------
+\usepackage{xcolor}
+\usepackage{listings}
+\renewcommand{\lstlistingname}{Código}
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  breaklines=true,
+  frame=single,
+  language=Python,
+  keywordstyle=\color{blue!70!black},
+  commentstyle=\color{gray!80!black}\itshape,
+  stringstyle=\color{red!60!black},
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+  showstringspaces=false,
+  captionpos=b,
+  tabsize=4,
+  inputencoding=utf8,
+  extendedchars=true,
+  literate=
+    {á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+    {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
+    {ñ}{{\~n}}1 {Ñ}{{\~N}}1 {ü}{{\"u}}1 {Ü}{{\"U}}1
+    {€}{{\texteuro}}1
+    {→}{{$\to$}}1 {−}{{$-$}}1 {≥}{{$\ge$}}1 {≤}{{$\le$}}1 {±}{{$\pm$}}1 {×}{{$\times$}}1
+}
+
+%------------------- Hipervínculos -----------------------------------
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={MLY0100 - Examen Transversal - Jara, Soto},
+  pdfauthor={Antonio Jara, Florencia Soto}
+}
+
+%=====================================================================
+\begin{document}
+
+%------------------- PORTADA -----------------------------------------
+\begin{titlepage}
+  \centering
+  \vspace*{1.5cm}
+
+  {\scshape\large Duoc UC \par}
+  \vspace{0.2cm}
+  {\scshape\large Escuela de Informática y Telecomunicaciones \par}
+  \vspace{2.5cm}
+
+  {\Huge\bfseries Machine Learning (MLY0100) \par}
+  \vspace{1cm}
+  {\LARGE Examen Transversal \par}
+  \vspace{0.5cm}
+  {\Large Fases 1 a 5 de CRISP-DM \par}
+  \vspace{0.3cm}
+  {\large Caso Semestral: \emph{Hotel Booking Demand} \par}
+
+  \vspace{3cm}
+
+  \begin{tabular}{rl}
+    \textbf{Autores:}    & Antonio Jara \\
+                           & Florencia Soto \\[0.4cm]
+    \textbf{Sección:}    & 007V \\[0.4cm]
+    \textbf{Profesor:}   & Bryhan Cortés \\
+  \end{tabular}
+
+  \vfill
+
+  {\large 4 de diciembre de 2026 \par}
+\end{titlepage}
+
+%------------------- ÍNDICE ------------------------------------------
+\tableofcontents
+\newpage
+
+%=====================================================================
+\section*{Trazabilidad de Correcciones}
+\addcontentsline{toc}{section}{Trazabilidad de Correcciones}
+\label{sec:seguimiento}
+%=====================================================================
+
+La Tabla~\ref{tab:seguimiento} reúne las observaciones recibidas en los Parciales 1, 2 y 3 junto a las respectivas mejoras y/o correcciones aplicadas para esta versión final del Examen Transversal y dónde fueron realizadas.
+
+\begin{table}[H]
+  \centering
+  \singlespacing
+  \scriptsize
+  \renewcommand{\arraystretch}{1.1}
+  \caption{Seguimiento de correcciones de los Parciales 1, 2 y 3 y mejoras propias aplicadas.}
+  \label{tab:seguimiento}
+  \begin{tabular}{p{4cm}p{7.5cm}p{3cm}}
+    \toprule
+    \textbf{Observación / Mejora detectada} & \textbf{Corrección aplicada} & \textbf{Sección / Evidencia} \\
+    \midrule
+    Falta la matriz de correlación de Pearson (Parcial 1). & Se agrega la matriz de correlación de Pearson sobre las variables numéricas (sin \texttt{agent} ni \texttt{company}, que son códigos), con código e interpretación. & Sección~\ref{subsec:pearson}, Código~\ref{lst:pearson}, Figura~\ref{fig:pearson}. \\
+    Histogramas y boxplots incompletos, faltando variables como niños, bebés, cancelaciones previas y estacionamiento (Parcial 1 y Parcial 3). & Se grafican las 13 variables numéricas de magnitud y conteo por estado de la reserva (incluyendo \texttt{children}, \texttt{babies}, \texttt{previous\_cancellations}, \texttt{previous\_bookings\_not\_canceled} y \texttt{required\_car\_parking\_spaces}), en histogramas y boxplots, con código e interpretación. & Secciones~\ref{subsec:hist} y~\ref{subsec:box}, Códigos~\ref{lst:hist} y~\ref{lst:box}, Figuras~\ref{fig:histogramas} y~\ref{fig:boxplots}. \\
+    Figuras aparecen como recuadros vacíos en el PDF. & Las 17 figuras se exportan como PNG directamente desde el notebook y se incorporan de forma nativa en LaTeX con rutas verificadas. & Figuras~\ref{fig:target_hotel} a~\ref{fig:cancelacion_cluster}. \\
+    Se conserva \texttt{booking\_changes} aunque la predicción es al crear la reserva. & Se excluye por criterio temporal junto con \texttt{reservation\_status}, \texttt{reservation\_status\_date} y \texttt{assigned\_room\_type} (32 a 28 columnas). & Sección~\ref{subsec:leakage}, Tabla~\ref{tab:leakage}, Código~\ref{lst:leakage}. \\
+    Cuantificación IQR solo para \texttt{lead\_time} y \texttt{adr}. & Se incorpora la tabla completa con IQR, número de atípicos, tasa de cancelación, naturaleza y decisión para las 13 variables numéricas. & Sección~\ref{subsec:outliers}, Tablas~\ref{tab:iqr_completo} y~\ref{tab:outliers_eliminados}. \\
+    Las matrices de confusión no se visualizan. & Se insertan las matrices de confusión de los 3 modelos tanto en el Experimento 1 como en el Experimento 2. & Figuras~\ref{fig:matrices_exp1} y~\ref{fig:matrices_exp2}. \\
+    Los ahorros se presentan como beneficios comprobados. & Se reformulan como costos estimados bajo supuestos explícitos, con análisis de sensibilidad en 12 escenarios en ambos experimentos. & Secciones~\ref{subsec:costos_exp1} y~\ref{subsec:costos_exp2}, Tabla~\ref{tab:sensibilidad_exp2}. \\
+    Falta el código de visualizaciones, entrenamiento y predicciones. & Se incluyen bloques de código legibles y su resultado en cada paso relevante, además del código completo del notebook en el Anexo A. & Cuerpo del informe y Anexo~\ref{sec:anexo_codigo}. \\
+    Faltan las listas \texttt{NUM} y \texttt{CAT} y el código de agrupación. & Se muestran \texttt{NUM} (18) y \texttt{CAT} (9) y el código del Top-20 de \texttt{country} y \texttt{agent} (encapsulado dentro del \texttt{Pipeline} en el Exp.~2). & Secciones~\ref{subsec:exp1} y~\ref{subsec:pipeline_exp2}, Códigos~\ref{lst:split}, \ref{lst:top20} y~\ref{lst:agrupador}. \\
+    Informe desordenado y correcciones de redacción del Parcial 1 (regresión, causalidad, City Hotel, \% de convenios). & Se reestructura bajo la numeración oficial de las 5 fases CRISP-DM, con redacción uniforme, 4 decimales en métricas y formato consistente. & Todo el documento. \\
+    Distinguir la línea base recalculada sin \texttt{booking\_changes} de los resultados originales del Parcial 2 (Parcial 3). & Se agrega una tabla comparativa directa entre las cifras originales del Parcial 2 ($n = 23{.}713$) y el Experimento 1 recalculado ($n = 23{.}712$), y se rotula explícitamente la base recalculada en la comparación de experimentos. & Secciones~\ref{subsec:exp1} y~\ref{subsec:generalizacion}, Tablas~\ref{tab:metricas_exp1}, \ref{tab:exp1_p2_vs_recalc} y~\ref{tab:comp_exp1_exp2}. \\
+    Quitar filas marcadas como duplicadas del Test no garantiza ausencia de copias en entrenamiento (Parcial 3). & Se implementa una división 80/20 agrupada por perfil exacto de predictores (\texttt{NUM + CAT}, 84.105 grupos) manteniendo todas las reservas idénticas en el mismo conjunto (0 copias compartidas verificadas con \texttt{assert}). & Sección~\ref{subsec:generalizacion}, Código~\ref{lst:split_agrupado}, Tabla~\ref{tab:generalizacion}. \\
+    Aclarar que la silueta de 0,2465 se estimó con una muestra de 10.000 reservas (Parcial 3). & Se especifica en texto, títulos y limitaciones que SSE y Calinski-Harabasz usan las 118.560 reservas y que Silhouette se estima sobre una muestra aleatoria fija de 10.000 (\texttt{sample\_size=10000}). & Sección~\ref{subsec:clustering}, Tablas~\ref{tab:kmeans_k} y~\ref{tab:tamanos_clu}. \\
+    Indicar en la tabla de perfiles de clustering que las solicitudes especiales se reportan como promedio (Parcial 3). & Se actualiza el encabezado a \texttt{Solic. (prom.)} y el pie/título de la tabla detallando que las solicitudes especiales se reportan como promedio. & Sección~\ref{subsec:clustering}, Tabla~\ref{tab:perfiles_clu}. \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\newpage
+
+%=====================================================================
+\section{Fase 1 CRISP-DM: Análisis del Negocio}
+\label{sec:negocio}
+%=====================================================================
+
+\subsection{Estructura del Negocio Hotelero: Modelo de Ingresos y Distribución}
+
+El rendimiento financiero de un hotel depende de optimizar simultáneamente ocupación y tarifa, medidas mediante tres indicadores: el ADR (ingreso por habitación ocupada), el RevPAR (ocupación $\times$ ADR) y el GOPPAR (rentabilidad por habitación disponible tras costos operativos) \cite{talluri2004}.
+
+La comercialización se articula a través de una matriz de distribución multicanal:
+\begin{itemize}
+  \item \textbf{Canales Directos:} Web, teléfono, \emph{walk-in}. Son de menor costo y con acceso a datos del cliente.
+  \item \textbf{Agencias de Viajes Online (OTAs):} Intermediarios digitales como Booking o Expedia. Dan alcance global a cambio de comisiones que reducen el margen por reserva.
+  \item \textbf{Sistemas de Distribución Global (GDS):} Redes como Amadeus o Sabre, orientadas a conectar inventario con agencias de viajes corporativas y consorcios de empresas.
+  \item \textbf{Operadores Turísticos y Mayoristas (Wholesalers):} Compra de cupos de habitaciones a precios pactados para paquetes vacacionales.
+\end{itemize}
+
+La demanda se segmenta en ocio transitorio (sensible al precio y estacional), corporativo (ventanas cortas y días laborables) y grupos/MICE (bloqueos masivos con gran antelación) \cite{kimes1989}.
+
+\subsection{Características Estructurales del Sector: Estacionalidad y Gestión de Capacidad}
+
+El hotel urbano sigue ciclos semanales: viajes de negocios de lunes a jueves y turismo cultural el fin de semana, con estancias cortas y anticipación corta o media. El resort depende del clima y de las vacaciones, con estancias y ventanas de reserva más largas que en el urbano. Esta variabilidad dio origen al \emph{Revenue Management}, disciplina orientada a asignar la habitación adecuada al cliente adecuado, en el momento y al precio oportunos \cite{kimes1989}.
+
+\subsection{Procesos y Decisiones Clave en el Ciclo de la Reserva}
+
+El ciclo de vida de una reserva involucra decisiones operativas continuas:
+\begin{itemize}
+  \item \textbf{Fijación Dinámica de Precios (Dynamic Pricing):} Ajuste en tiempo real de las tarifas según el ritmo de reservas (\emph{booking pace} o \emph{pickup}), la ocupación acumulada, el comportamiento de la plaza competidora (\emph{competitive set}) y la elasticidad-precio de la demanda proyectada.
+  \item \textbf{Políticas de Depósito y Cancelación:} Mecanismos de cobertura contractual. Las tarifas no reembolsables aplican descuentos a cambio del cobro íntegro e inmediato, transfiriendo el riesgo al cliente. Por contraposición, las tarifas flexibles permiten cancelación gratuita hasta 24 o 48 horas antes del \emph{check-in}, introduciendo volatilidad en la cartera de reservas del hotel \cite{chen2011}.
+  \item \textbf{Gestión de Listas de Espera (Waitlists) y Restricciones:} Aplicación de reglas de control de estancia como la Estancia Mínima Requerida (MLOS) o el Cierre a la Llegada (CTA) para proteger noches pico frente a reservas cortas que bloqueen períodos más rentables.
+\end{itemize}
+
+\subsection{El Problema de las Cancelaciones y No-Shows}
+
+La cancelación flexible sin costo de las OTAs impulsó la reserva especulativa (\emph{option-buying}): el cliente reserva varias opciones con meses de antelación y cancela cerca de la llegada. Esto genera tres efectos:
+\begin{itemize}
+  \item \textbf{Pérdida directa:} el inventario liberado a última hora difícilmente se revende al mismo ADR.
+  \item \textbf{Costo de desplazamiento:} mientras la reserva volátil retiene la habitación, el sistema puede rechazar a clientes con intención real de viajar.
+  \item \textbf{Distorsión del pricing:} el \emph{Revenue Management} mantiene tarifas altas ante una ocupación que no se concretará.
+\end{itemize}
+
+Para compensar esta merma, los hoteles practican \emph{overbooking}, es decir, venden por encima de su capacidad nominal. La estrategia exige equilibrar dos costos asimétricos. Si se subestiman las cancelaciones, quedan habitaciones vacías. Si se sobreestiman, el hotel debe reubicar huéspedes en la competencia, asumiendo transporte, compensación y daño reputacional \cite{talluri2004}. Calibrar ese margen con promedios globales o heurísticas estáticas expone al hotel a ambos riesgos.
+
+\subsection{El Rol de los Datos, la Analítica y el Machine Learning}
+
+La gestión de inventario ha evolucionado desde reglas históricas hacia modelos predictivos. Un clasificador supervisado, entrenado con atributos de la reserva (antelación, país, depósito, historial), estima la probabilidad de cancelación de cada reserva \cite{antonio2017}. Esto permite reemplazar las tasas globales por riesgo individual al calcular el \emph{overbooking} y complementar los pronósticos de llenado (\emph{pick-up forecasting}) que sustentan las tarifas dinámicas \cite{weatherford2003}. De forma complementaria, el agrupamiento no supervisado (\emph{clustering}) permite segmentar las reservas por comportamiento para definir medidas comerciales diferenciadas.
+
+\subsection{Comprensión del Negocio y Formulación del Problema}
+
+En los dos establecimientos analizados, un hotel urbano y un resort en Portugal, las cancelaciones generan cuatro tipos de impacto:
+\begin{itemize}
+  \item \textbf{Pérdida de ingresos por habitaciones vacías:} una cancelación tardía deja poco margen para revender la habitación. Si no se revende, se pierde la tarifa completa ($\text{ADR} \times \text{noches}$).
+  \item \textbf{Distorsión del pricing dinámico:} una ocupación inflada por reservas que luego se cancelan mantiene tarifas artificialmente altas que ahuyentan a clientes reales. Esto obliga a hacer rebajas de último minuto que reducen el RevPAR.
+  \item \textbf{Overbooking mal calibrado:} estimar la sobreventa con promedios globales o reglas estáticas implica dos riesgos. Subestimar las cancelaciones deja habitaciones vacías, y sobreestimarlas obliga a reubicar huéspedes en otros hoteles, con indemnizaciones, costos de traslado y daño reputacional.
+  \item \textbf{Sobrecostes operativos:} el personal de pisos y recepción y el abastecimiento de alimentos y bebidas se planifican según las llegadas previstas, a partir del régimen contratado (\texttt{meal}) y del número de ocupantes (\texttt{adults}, \texttt{children} y \texttt{babies}). Las cancelaciones imprevistas generan exceso de mano de obra y desperdicio de insumos perecederos.
+\end{itemize}
+
+\subsection{Objetivos del Análisis y Alcance de los Datos Disponibles}
+\label{subsec:objetivos}
+
+El objetivo principal de este trabajo radica en identificar y cuantificar los patrones y variables que explican el comportamiento de cancelación de los clientes en ambos hoteles, construir y optimizar clasificadores para estimar el riesgo individual al momento de crear la reserva y segmentar los perfiles de clientes mediante clustering no supervisado.
+
+El conjunto de datos comprende 32 atributos que capturan dimensiones complementarias del ciclo de vida de la reserva:
+\begin{itemize}
+  \item \textbf{Horizonte temporal y planificación:} la antelación de reserva (\texttt{lead\_time}) y las coordenadas temporales de llegada (\texttt{arrival\_date\_year}, \texttt{arrival\_date\_month}, \texttt{arrival\_date\_week\_number}, \texttt{arrival\_date\_day\_of\_month}).
+  \item \textbf{Estructura y valor de la estancia:} duración desagregada (\texttt{stays\_in\_weekend\_nights}, \texttt{stays\_in\_week\_nights}), composición del grupo huésped (\texttt{adults}, \texttt{children}, \texttt{babies}), régimen alimentario (\texttt{meal}) y tarifa media pactada (\texttt{adr}).
+  \item \textbf{Comercialización y segmentación:} segmento de mercado (\texttt{market\_segment}), canal de distribución (\texttt{distribution\_channel}), intermediarios (\texttt{agent}, \texttt{company}) y tipología de cliente (\texttt{customer\_type}).
+  \item \textbf{Fidelidad y comportamiento histórico:} condición de cliente repetidor (\texttt{is\_repeated\_guest}), cancelaciones previas (\texttt{previous\_cancellations}) y reservas efectivas anteriores (\texttt{previous\_bookings\_not\_canceled}).
+  \item \textbf{Condiciones contractuales y operativas:} tipo de depósito en garantía (\texttt{deposit\_type}), días en lista de espera (\texttt{days\_in\_waiting\_list}), discrepancias entre habitación reservada y asignada (\texttt{reserved\_room\_type}, \texttt{assigned\_room\_type}), modificaciones posreserva (\texttt{booking\_changes}), necesidad de aparcamiento (\texttt{required\_car\_parking\_spaces}) y peticiones adicionales (\texttt{total\_of\_special\_requests}). Cuatro de estos atributos se registran después de crear la reserva y se excluyen del modelado (ver Sección~\ref{subsec:leakage}).
+\end{itemize}
+
+\subsection{Variable Objetivo y Formulación del Problema en Aprendizaje Automático}
+
+La variable objetivo del estudio es \texttt{is\_canceled}, un indicador binario que toma el valor:
+\begin{itemize}
+  \item $1$: si la reserva fue cancelada por el cliente o agencia (incluyendo ausencias no informadas o \emph{no-shows}).
+  \item $0$: si la reserva se materializó efectivamente en la estancia del huésped (ingreso y consumo del servicio).
+\end{itemize}
+
+Desde la perspectiva del Machine Learning, este desafío corresponde formalmente a un problema de \textbf{aprendizaje supervisado de clasificación binaria}. La justificación de este enfoque frente a otros paradigmas es directa:
+\begin{itemize}
+  \item \textbf{Por qué Clasificación Binaria:} la naturaleza del fenómeno a modelar a nivel transaccional es dicotómica. Cada registro representa una unidad contractual individual cuya resolución final pertenece a un espacio discreto: $\mathcal{Y} \in \{0, 1\}$. El objetivo del modelo no es solo asignar una clase rígida, sino estimar la probabilidad condicionada $P(\texttt{is\_canceled} = 1 \mid \mathbf{x})$, donde $\mathbf{x}$ representa el vector de características de la reserva.
+  \item \textbf{Por qué no un modelo de Regresión:} un modelo de regresión busca predecir una variable numérica continua. Nuestro \emph{target} es binario (0/1), y forzarlo a una regresión no tiene sentido: la salida debe leerse como una probabilidad acotada, no como un valor libre en la recta numérica. A nivel agregado sí podría proyectarse el número de cancelaciones por día, pero eso destruiría la granularidad transaccional y la posibilidad de intervenir sobre una reserva concreta.
+  \item \textbf{Por qué no reemplazarlo por un enfoque No Supervisado:} el dataset provee la etiqueta histórica verídica del desenlace de cada reserva. Prescindir de esta información para usar solo agrupamiento impediría entrenar una función de decisión orientada a discriminar entre cancelaciones y llegadas efectivas \cite{antonio2017}. El clustering se utiliza de manera complementaria en la Fase 4 (Sección~\ref{subsec:clustering}) para segmentar clientes sin usar la etiqueta.
+\end{itemize}
+
+\subsection{Hipótesis de Negocio Preliminares}
+
+A partir del conocimiento de la industria y de las variables disponibles, se formulan seis hipótesis preliminares sujetas a contraste empírico en la fase de Comprensión de los Datos (EDA):
+\begin{itemize}
+  \item \textbf{H1 (Horizonte de reserva):} a mayor \texttt{lead\_time}, mayor cancelación.
+  \item \textbf{H2 (Depósito):} las reservas \emph{Non Refund} cancelan menos que las \emph{No Deposit} (a verificar si la intermediación altera esta relación).
+  \item \textbf{H3 (Canal):} las reservas por agencias online cancelan más que las \emph{Corporate} o \emph{Contract}.
+  \item \textbf{H4 (Fidelidad):} \texttt{is\_repeated\_guest = 1} y \texttt{previous\_bookings\_not\_canceled > 0} reducen la cancelación; \texttt{previous\_cancellations > 0} la aumenta.
+  \item \textbf{H5 (Compromiso):} solicitar estacionamiento, hacer solicitudes especiales o modificar la reserva (\texttt{booking\_changes > 0}) se asocia a menor cancelación. Se contrasta solo en el EDA; \texttt{booking\_changes} no se usa como predictor por fuga temporal.
+  \item \textbf{H6 (Tipo de hotel):} \emph{City Hotel} y \emph{Resort Hotel} difieren en tasa de cancelación, duración de estancia y estacionalidad.
+\end{itemize}
+
+\subsection{Aportación de Valor del Modelo a la Toma de Decisiones}
+
+Contar con un clasificador predictivo permitiría al equipo de gestión hotelera pasar de políticas defensivas uniformes a una gestión diferenciada por nivel de riesgo:
+\begin{itemize}
+  \item \textbf{Overbooking dinámico:} reemplazar los colchones fijos de sobreventa por la probabilidad de cancelación de cada reserva, y sobrevender solo donde el riesgo lo justifique.
+  \item \textbf{Depósitos estratificados:} exigir prepago parcial o acortar la cancelación gratuita solo a las reservas de alto riesgo en canales vulnerables.
+  \item \textbf{Retención focalizada:} contactar antes de la llegada (confirmación, servicios complementarios) a las reservas de ADR alto con señales de riesgo, para confirmarlas o liberar la habitación a tiempo.
+  \item \textbf{Listas de espera:} confirmar anticipadamente a clientes en espera cuando el modelo prevea liberaciones probables.
+\end{itemize}
+
+\subsection{Criterios y Métricas de Éxito: Articulación entre Rendimiento Técnico y Negocio}
+\label{subsec:criterios}
+
+La \emph{accuracy} es insuficiente porque ignora el desbalance de clases y la asimetría de costos entre errores:
+\begin{itemize}
+  \item \textbf{Falso positivo} (se predice cancelación, pero el huésped llega): si el hotel sobrevendió, debe reubicarlo, con indemnización y daño reputacional.
+  \item \textbf{Falso negativo} (se predice llegada, pero cancela): la habitación protegida queda vacía y, si no se revende, se pierde el ingreso ($\text{ADR} \times \text{noches}$).
+\end{itemize}
+
+Por esto, las métricas técnicas de clasificación binaria deben alinearse con cuatro objetivos de negocio: maximizar el RevPAR neto de compensaciones y comisiones, reducir las habitaciones vacías por cancelaciones tardías, minimizar los huéspedes reubicados por sobreventa y acercar la dotación de personal y suministros a la ocupación real.
+
+Para evaluar si el modelo cumple su propósito, se fijan tres metas mínimas sobre el conjunto de prueba:
+\begin{itemize}
+  \item \textbf{Recall $\ge 0{,}75$:} el modelo debe detectar al menos 3 de cada 4 cancelaciones reales. Es la meta principal, porque un falso negativo deja una habitación vacía que cuesta más revender a tiempo.
+  \item \textbf{Precision $\ge 0{,}70$:} como máximo 3 de cada 10 alertas pueden ser falsas. Así se limita el riesgo de sobrevender y reubicar a un huésped que sí llega.
+  \item \textbf{ROC-AUC $\ge 0{,}85$:} el modelo debe ordenar bien las reservas por riesgo, con independencia del umbral de decisión que el hotel elija.
+\end{itemize}
+
+Para comparar y optimizar modelos se usa el \textbf{F1-Score}, que combina Precision y Recall en una sola medida y cae si cualquiera de las dos es baja.
+
+\newpage
+
+%=====================================================================
+\section{Fase 2 CRISP-DM: Comprensión de los Datos (EDA)}
+\label{sec:eda}
+%=====================================================================
+
+\subsection{Interpretación Estructural del Dataset y Comprensión de los Datos}
+
+\subsubsection{Dimensionalidad, Escala y Huella Computacional}
+
+La ejecución inicial confirma un conjunto de \textbf{119.390 registros y 32 atributos}, sin discrepancias respecto de la especificación original de Antonio et al. \cite{antonio2019}. Este volumen permite capturar patrones incluso en segmentos poco frecuentes, como las reservas corporativas o los tipos de habitación menos demandados. El DataFrame ocupa 29,1 MB en memoria en el entorno actual, por lo que todo el análisis exploratorio se puede realizar localmente, sin procesamiento distribuido (el código completo de carga y diagnóstico está en el Anexo~\ref{sec:anexo_eda}).
+
+\subsubsection{Diagnóstico de Valores Ausentes y Semántica Operativa}
+\label{subsec:eda_nulos}
+
+El parámetro \texttt{na\_values} convirtió cadenas de texto \texttt{"NULL"} en valores ausentes reales (\texttt{np.nan}). De las 32 variables, 28 están completas en las 119.390 filas y solo 4 presentan datos faltantes, por motivos distintos (Tabla~\ref{tab:diagnostico_nulos}).
+
+\begin{table}[H]
+  \centering
+  \small
+  \caption{Diagnóstico de valores ausentes por variable en el dataset original (119.390 filas).}
+  \label{tab:diagnostico_nulos}
+  \begin{tabular}{lrrrll}
+    \toprule
+    \textbf{Variable} & \textbf{No nulos} & \textbf{Nulos (NaN)} & \textbf{\% Ausencia} & \textbf{Naturaleza} & \textbf{Tratamiento previsto} \\
+    \midrule
+    \texttt{children} & 119.386 & 4 & 0,003\% & Error de captura & Imputar 0 \\
+    \texttt{country} & 118.902 & 488 & 0,409\% & Dato no registrado & Categoría \texttt{UNK} \\
+    \texttt{agent} & 103.050 & 16.340 & 13,686\% & Reserva sin agencia & Código \texttt{"0"} (sin agente) \\
+    \texttt{company} & 6.797 & 112.593 & 94,307\% & Reserva sin convenio & Binaria \texttt{tiene\_convenio} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+La interpretación analítica y de negocio de estos vacíos muestra orígenes distintos:
+\begin{itemize}
+  \item \textbf{\texttt{children} (4 registros ausentes):} error marginal de captura en el PMS. Su presencia obligó a pandas a convertir la columna a \texttt{float64}.
+  \item \textbf{\texttt{country} (488 registros ausentes):} reservas sin código ISO de nacionalidad, lo que impide clasificarlas como turismo nacional o internacional.
+  \item \textbf{\texttt{agent} (16.340 registros ausentes) y \texttt{company} (112.593 registros ausentes):} no son fallas de registro, sino una condición del canal de venta. Un nulo en \texttt{agent} indica una reserva directa sin agencia, y un nulo en \texttt{company} indica que la reserva no está vinculada a un convenio corporativo. Solo el 5,7\% de las reservas está asociada a un convenio corporativo (\texttt{company} no nulo), mientras que el 86,3\% tiene agente de viaje (\texttt{agent} no nulo).
+\end{itemize}
+
+\subsubsection{Disonancias entre Tipos Técnicos y Naturaleza Conceptual}
+
+Al comparar los tipos inferidos por pandas (\texttt{Dtype}) con la naturaleza conceptual de las variables, se observan tres desajustes:
+\begin{enumerate}
+  \item \textbf{Variables binarias y categorizaciones numéricas:} \texttt{is\_canceled} (variable objetivo) e \texttt{is\_repeated\_guest} figuran como \texttt{int64}, aunque conceptualmente son variables dicotómicas/binarias ($\{0, 1\}$).
+  \item \textbf{Identificadores nominales forzados a continuos:} \texttt{agent} y \texttt{company} son códigos de agencia y empresa, pero la presencia de \texttt{np.nan} obligó a pandas a convertirlas a \texttt{float64}. Tratarlas como números reales distorsionaría cálculos como la media o la correlación.
+  \item \textbf{Fragmentación temporal de la llegada frente a fecha única:} la fecha de llegada no existe como un único objeto temporal, sino fragmentada en cuatro campos (\texttt{arrival\_date\_year}, \texttt{arrival\_date\_month}, \texttt{arrival\_date\_week\_number} y \texttt{arrival\_date\_day\_of\_month}). En contraste, la fecha del estado final sí está consolidada en \texttt{reservation\_status\_date}.
+\end{enumerate}
+
+\subsubsection{Dinámica Temporal y Coherencia del Negocio}
+
+La conversión de \texttt{reservation\_status\_date} va del 17-10-2014 al 14-09-2017. El mínimo es anterior a las llegadas porque refleja cancelaciones tempranas de reservas hechas para el verano de 2015. El máximo corresponde a \emph{check-outs} de estancias iniciadas a fines de agosto de 2017. Ambos extremos son coherentes con el negocio.
+
+\subsubsection{Detección Temprana de Fuga de Información (\emph{Data Leakage}) y Calidad de Datos}
+
+La inspección estructural identifica cuatro variables que se registran después de crear la reserva, por lo que no estarían disponibles al momento de predecir:
+\begin{itemize}
+  \item \textbf{\texttt{reservation\_status}:} registra el desenlace (\emph{Check-Out}, \emph{Canceled} o \emph{No-Show}) y coincide al 100\% con la variable objetivo: \emph{Check-Out} equivale a 0, y \emph{Canceled} o \emph{No-Show} a 1.
+  \item \textbf{\texttt{reservation\_status\_date}:} es la fecha de ese desenlace, posterior a la creación de la reserva por definición.
+  \item \textbf{\texttt{assigned\_room\_type}:} la habitación física se asigna cerca del \emph{check-in}; una reserva cancelada con anticipación nunca llega a recibir una habitación distinta a la reservada.
+  \item \textbf{\texttt{booking\_changes}:} acumula las modificaciones hechas hasta la llegada o la cancelación. Al crear la reserva su valor es cero, pero el dataset solo guarda el total final.
+\end{itemize}
+Las cuatro se excluyen del modelado (ver Sección~\ref{subsec:leakage}) y se conservan en el EDA únicamente para describir el comportamiento de las reservas. Adicionalmente, el control de calidad detecta \textbf{31.994 filas completamente duplicadas} en las 32 columnas (26,80\% del dataset original; 40.165 filas involucradas) y alta cardinalidad en \texttt{country} (177 valores únicos), \texttt{agent} (333) y \texttt{company} (352), aspectos que se resuelven en la Fase 3 y en el preprocesamiento.
+
+\subsection{Interpretación del Perfil Estadístico y Dinámica de Negocio}
+
+\subsubsection{Magnitud del Problema y Tasa Base de Cancelación (\texttt{is\_canceled})}
+
+La tasa global de cancelación es de \textbf{37,04\%}: más de un tercio de las 119.390 reservas registradas no se materializa. La distribución es binaria, con un desbalance moderado (62,96\% de reservas concretadas frente a 37,04\% de cancelaciones). Con este desbalance, la exactitud (\emph{accuracy}) no basta para evaluar los modelos, y el volumen de cancelaciones es lo bastante alto como para comprometer la planificación del inventario (ver Sección~\ref{subsec:balance}).
+
+\subsubsection{Horizonte de Planificación e Incertidumbre Temporal (\texttt{lead\_time})}
+
+La variable \texttt{lead\_time} presenta una marcada asimetría positiva (asimetría = 1,35; Tabla~\ref{tab:dispersion}):
+\begin{itemize}
+  \item \textbf{Media frente a mediana:} la media es de 104,01 días (unos 3,5 meses), mientras que la mediana es de 69 días.
+  \item \textbf{Ventana de exposición:} el 25\% de las reservas se hace con 18 días o menos; el percentil 75 llega a 160 días, el percentil 95 a 320 días, el percentil 99 a 444 días y el máximo a 737 días (más de dos años de antelación).
+  \item \textbf{Implicación de negocio:} un rango intercuartílico de 142 días muestra que una parte importante del inventario queda comprometida meses antes de la llegada. Combinado con políticas de cancelación flexibles, este horizonte aumenta la probabilidad de cambios de planes, fomenta la reserva especulativa y reduce la capacidad del hotel para reaccionar a tiempo.
+\end{itemize}
+
+\subsubsection{Estructura Tarifaria y Anomalías Económicas (\texttt{adr})}
+
+\begin{itemize}
+  \item \textbf{Nivel tarifario típico:} la tarifa media es de 101,83 € y la mediana de 94,58 €, con un rango intercuartílico de 56,71 € (entre 69,29 € en el percentil 25 y 126,00 € en el percentil 75).
+  \item \textbf{Techos tarifarios:} el percentil 95 (193,50 €) y el percentil 99 (252,00 €) corresponden a temporada alta o a habitaciones superiores.
+  \item \textbf{Anomalías en los extremos:} el mínimo de $-6{,}38$ € hace pensar en ajustes contables o notas de crédito, más que en una tarifa real. El percentil 1 en 0 € es compatible con reservas del segmento \emph{Complementary}. El máximo de 5.400 € es un registro aislado que eleva la asimetría a 10,53 y debe tratarse como probable error de captura.
+\end{itemize}
+
+\subsubsection{Naturaleza de la Estancia y Ocupación Física}
+
+\begin{itemize}
+  \item \textbf{Duración de la estancia:} las noches de semana (\texttt{stays\_in\_week\_nights}) promedian 2,50 (mediana 2) y las de fin de semana (\texttt{stays\_in\_weekend\_nights}) 0,93 (mediana 1). En conjunto, la estancia media es de unas 3,4 noches, coherente con viajes de negocios y escapadas urbanas cortas, aunque con colas de hasta 50 y 19 noches, respectivamente.
+  \item \textbf{Composición del grupo:} \texttt{adults} promedia 1,86 (mediana 2; percentil 75 = 2), con promedios marginales para \texttt{children} (0,10) y \texttt{babies} (0,01). La demanda se concentra en parejas y viajeros individuales.
+  \item \textbf{Inconsistencias operativas:} hay 403 reservas con 0 adultos y registros con hasta 55. Podrían corresponder a reservas grupales cuyo contingente no se desglosó al momento del alta.
+\end{itemize}
+
+\subsubsection{Fidelidad del Huésped e Interacción con la Reserva}
+
+\begin{itemize}
+  \item \textbf{Recurrencia (\texttt{is\_repeated\_guest}):} solo el 3,19\% de las reservas corresponde a huéspedes habituales; la gran mayoría son clientes de primera visita.
+  \item \textbf{Antecedentes de cancelación:} \texttt{previous\_cancellations} promedia 0,09 (percentil 95 = 0 y percentil 99 = 1), aunque hay clientes con hasta 26 cancelaciones previas.
+  \item \textbf{Baja intervención posreserva:} \texttt{booking\_changes} (media 0,22; mediana 0) y \texttt{days\_in\_waiting\_list} (media 2,32; percentil 75 = 0) muestran que al menos el 75\% de las reservas no se modifica ni pasa por lista de espera; los clientes que desisten cancelan directamente. Como \texttt{booking\_changes} acumula cambios posteriores a la reserva, se usa solo en este análisis descriptivo y se excluye del modelado (Sección~\ref{subsec:leakage}).
+\end{itemize}
+
+\begin{table}[H]
+  \centering
+  \small
+  \caption{Tendencia central y dispersión de variables numéricas principales (dataset original).}
+  \label{tab:dispersion}
+  \begin{tabular}{lrrrrrrr}
+    \toprule
+    \textbf{Variable} & \textbf{Media} & \textbf{Mediana} & \textbf{Desv. Est.} & \textbf{Mín.} & \textbf{Máx.} & \textbf{IQR} & \textbf{Asimetría} \\
+    \midrule
+    \texttt{lead\_time} & 104,01 & 69,00 & 106,86 & 0 & 737 & 142,00 & 1,35 \\
+    \texttt{adr} & 101,83 & 94,58 & 50,54 & $-6{,}38$ & 5.400 & 56,71 & 10,53 \\
+    \texttt{stays\_in\_weekend\_nights} & 0,93 & 1,00 & 1,00 & 0 & 19 & 2,00 & 1,38 \\
+    \texttt{stays\_in\_week\_nights} & 2,50 & 2,00 & 1,91 & 0 & 50 & 2,00 & 2,86 \\
+    \texttt{adults} & 1,86 & 2,00 & 0,58 & 0 & 55 & 0,00 & 18,32 \\
+    \texttt{booking\_changes} & 0,22 & 0,00 & 0,65 & 0 & 21 & 0,00 & 6,00 \\
+    \texttt{days\_in\_waiting\_list} & 2,32 & 0,00 & 17,59 & 0 & 391 & 0,00 & 11,94 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsubsection{Concentración Operativa y Dependencia de la Intermediación}
+
+\noindent\textbf{Distribución por hotel y régimen alimentario:} el \emph{City Hotel} concentra 79.330 reservas (66,45\%) y el \emph{Resort Hotel} 40.060 (33,55\%). En régimen de comidas (\texttt{meal}) predomina alojamiento y desayuno (BB), con 92.310 reservas (77,32\%), seguido de media pensión (HB), con 14.463 (12,11\%), y solo alojamiento (SC), con 10.650 (8,92\%). La pensión completa (FB) es marginal (798 reservas; 0,67\%): la restauración es un servicio accesorio y no el eje del contrato.
+
+\noindent\textbf{Canales de venta y segmentación de mercado:} el canal TA/TO agrupa 97.870 reservas (81,98\%), frente a 14.645 de venta directa (12,27\%) y 6.677 corporativas (5,59\%). Por segmento, las agencias online (\emph{Online TA}) suman 56.477 reservas (47,30\%), las agencias y operadores tradicionales (\emph{Offline TA/TO}) 24.219 (20,29\%) y los grupos (\emph{Groups}) 19.811 (16,59\%). Los hoteles dependen fuertemente de intermediarios.
+
+\noindent\textbf{Políticas de garantía y tipología de cliente:} \emph{No Deposit} representa 104.641 reservas (87,65\%); solo 14.587 (12,22\%) son \emph{Non Refund} y 162 (0,14\%) tienen depósito reembolsable. Casi 9 de cada 10 reservas no tienen ninguna barrera económica para cancelar. Predominan los clientes individuales (\emph{Transient}), con 89.613 reservas (75,06\%), seguidos de \emph{Transient-Party}, con 25.124 (21,04\%); \emph{Contract} (3,41\%) y \emph{Group} (0,48\%) son minoritarios. En habitación reservada, la categoría A concentra 85.994 reservas (72,03\%) y la D 19.201 (16,08\%), sumando 88,11\% de la demanda (Tabla~\ref{tab:frecuencias}).
+
+\begin{table}[H]
+  \centering
+  \small
+  \caption{Distribución de frecuencias de variables categóricas principales.}
+  \label{tab:frecuencias}
+  \begin{tabular}{lrr|lrr}
+    \toprule
+    \textbf{Hotel / Depósito / Cliente} & \textbf{Reservas} & \textbf{\%} & \textbf{Segmento de mercado} & \textbf{Reservas} & \textbf{\%} \\
+    \midrule
+    City Hotel & 79.330 & 66,45\% & Online TA & 56.477 & 47,30\% \\
+    Resort Hotel & 40.060 & 33,55\% & Offline TA/TO & 24.219 & 20,29\% \\
+    \cmidrule{1-3}
+    No Deposit & 104.641 & 87,65\% & Groups & 19.811 & 16,59\% \\
+    Non Refund & 14.587 & 12,22\% & Direct & 12.606 & 10,56\% \\
+    Refundable & 162 & 0,14\% & Corporate & 5.295 & 4,44\% \\
+    \cmidrule{1-3}
+    Transient & 89.613 & 75,06\% & Complementary & 743 & 0,62\% \\
+    Transient-Party & 25.124 & 21,04\% & Aviation & 237 & 0,20\% \\
+    Contract / Group & 4.653 & 3,90\% & Undefined & 2 & 0,00\% \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Balance de Clases e Implicaciones para el Modelado Predictivo}
+\label{subsec:balance}
+
+\subsubsection{Diagnóstico de la Distribución de la Variable Objetivo}
+
+El conjunto de datos presenta una distribución global de \textbf{75.166 reservas no canceladas (62,96\%)} frente a \textbf{44.224 reservas canceladas (37,04\%)} (Figura~\ref{fig:target_hotel}). Esta proporción define un escenario de \textbf{desbalance moderado} (aproximadamente 1,7 a 1):
+\begin{itemize}
+  \item \textbf{Suficiencia de la clase minoritaria:} con más de 44.000 cancelaciones registradas, la clase positiva no tiene escasez de datos. No estamos frente a un problema de eventos raros (como fraude bajo el 1\%).
+  \item \textbf{Inviabilidad del Accuracy como métrica única:} un clasificador trivial que prediga siempre \texttt{is\_canceled = 0} alcanzaría 62,96\% de exactitud sin haber aprendido ningún patrón. Por esto el modelado se evalúa con Matriz de Confusión, Precision, Recall, F1-Score y ROC-AUC.
+  \item \textbf{Estrategia de partición y entrenamiento:} debido al desbalance, la división entrenamiento/prueba y la validación cruzada deben ser estratificadas (\texttt{stratify=y} y \texttt{StratifiedKFold}) para conservar exactamente la proporción de cancelaciones en todos los subconjuntos.
+\end{itemize}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{target_hotel.png}
+  \caption{Distribución global de la variable objetivo \texttt{is\_canceled} y tasa de cancelación por tipo de hotel.}
+  \label{fig:target_hotel}
+\end{figure}
+
+\subsubsection{Disparidad Estructural por Tipología de Establecimiento}
+
+El cruce entre \texttt{hotel} e \texttt{is\_canceled} muestra un comportamiento divergente entre ambos modelos de negocio (Tabla~\ref{tab:cruce_hotel}):
+\begin{itemize}
+  \item \textbf{Vulnerabilidad en el entorno urbano:} el \emph{City Hotel} registra una tasa de cancelación del \textbf{41,73\%}, casi 14 puntos porcentuales por encima del \emph{Resort Hotel} (\textbf{27,76\%}). Además de concentrar dos tercios de la operativa total, el hotel urbano tiene una volatilidad mucho mayor en su ocupación.
+  \item \textbf{Dinámica operativa:} la mayor tasa del City Hotel no viene del segmento corporativo, que en estos datos es el menos volátil (18,73\%), ni de una composición comercial distinta en \emph{Online TA} o \emph{Transient}. La brecha se explica porque el City Hotel cancela más dentro de cada segmento (\emph{Groups} 68,9\% frente a 42,4\%; \emph{Offline TA/TO} 42,8\% frente a 15,2\%) y concentra las reservas no reembolsables asociadas a bloques de intermediarios (16,2\% \emph{Non Refund} frente a 4,3\% en el Resort), sumado a un \texttt{lead\_time} mediano mayor (74 frente a 57 días) y estadías cortas fáciles de sustituir.
+\end{itemize}
+
+\begin{table}[H]
+  \centering
+  \small
+  \caption{Distribución de \texttt{is\_canceled} por tipo de hotel.}
+  \label{tab:cruce_hotel}
+  \begin{tabular}{lrrr}
+    \toprule
+    \textbf{Hotel} & \textbf{Total reservas} & \textbf{Canceladas (1)} & \textbf{Tasa de cancelación} \\
+    \midrule
+    City Hotel & 79.330 & 33.102 & 41,73\% \\
+    Resort Hotel & 40.060 & 11.122 & 27,76\% \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsubsection{Intermediación y Segmentos de Mercado (\texttt{market\_segment})}
+
+El desglose por segmento (Tabla~\ref{tab:cruce_segmento}) muestra que la tasa de cancelación cambia fuertemente según el canal comercial:
+\begin{itemize}
+  \item \textbf{Extrema volatilidad en Grupos:} \emph{Groups} registra un \textbf{61,06\%} (12.097 cancelaciones sobre 19.811 reservas), convirtiendo los contingentes en la principal fuente de cancelaciones masivas.
+  \item \textbf{Riesgo en canales digitales (\emph{Online TA}):} acumulan el mayor volumen absoluto de anulaciones, con \textbf{20.739 cancelaciones} sobre 56.477 reservas (\textbf{36,72\%}), impulsadas por la facilidad de reserva sin costo.
+  \item \textbf{Canales tradicionales y directos:} \emph{Offline TA/TO} marca \textbf{34,32\%} (8.311 de 24.219), \emph{Corporate} baja a \textbf{18,73\%} (992 de 5.295) y la venta directa (\emph{Direct}) registra solo \textbf{15,34\%} (1.934 de 12.606).
+  \item \textbf{Implicación comercial:} un cliente que reserva directo tiene menos de la mitad de probabilidad de cancelar que uno captado por una agencia digital (15,34\% frente a 36,72\%), ahorrando comisiones y dando mayor certeza a la ocupación.
+\end{itemize}
+
+\begin{table}[H]
+  \centering
+  \small
+  \caption{Tasa de cancelación por segmento de mercado, tipo de cliente y fidelización.}
+  \label{tab:cruce_segmento}
+  \begin{tabular}{llrrr}
+    \toprule
+    \textbf{Variable} & \textbf{Categoría} & \textbf{Reservas} & \textbf{Canceladas} & \textbf{Tasa} \\
+    \midrule
+    Segmento & Groups & 19.811 & 12.097 & 61,06\% \\
+             & Online TA & 56.477 & 20.739 & 36,72\% \\
+             & Offline TA/TO & 24.219 & 8.311 & 34,32\% \\
+             & Aviation & 237 & 52 & 21,94\% \\
+             & Corporate & 5.295 & 992 & 18,73\% \\
+             & Direct & 12.606 & 1.934 & 15,34\% \\
+             & Complementary & 743 & 97 & 13,06\% \\
+    \midrule
+    Tipo cliente & Transient & 89.613 & 36.514 & 40,75\% \\
+                 & Contract & 4.076 & 1.262 & 30,96\% \\
+                 & Transient-Party & 25.124 & 6.389 & 25,43\% \\
+                 & Group & 577 & 59 & 10,23\% \\
+    \midrule
+    Repetidor & Primera visita (0) & 115.580 & 43.672 & 37,79\% \\
+              & Cliente repetidor (1) & 3.810 & 552 & 14,49\% \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsubsection{Tipología de Cliente y Fidelización}
+
+Por modalidad contractual (Tabla~\ref{tab:cruce_segmento}), el cliente individual transitorio (\emph{Transient}) concentra 89.613 reservas con la tasa más alta del grupo (\textbf{40,75\%}), seguido de \emph{Contract} (\textbf{30,96\%}), \emph{Transient-Party} (\textbf{25,43\%}) y \emph{Group} puro (\textbf{10,23\%}, bajo acuerdos cerrados). Respecto de la fidelización (\texttt{is\_repeated\_guest}), el cliente de primera visita (115.580 reservas) cancela un \textbf{37,79\%}, frente a solo \textbf{14,49\%} del cliente repetidor (552 de 3.810 reservas): una diferencia de \textbf{23,30 puntos porcentuales}. Esto es consistente con H4; como los datos son observacionales, no podemos afirmar causalidad directa, y al representar solo el 3,19\% de las reservas su efecto sobre la tasa global es acotado.
+
+\subsubsection{Validación Empírica de la Paradoja del Depósito y Dinámica Multivariada}
+
+La tabla multivariada (\texttt{deposit\_type} $\times$ \texttt{market\_segment}, Tabla~\ref{tab:paradoja}) explica la paradoja de \emph{Non Refund} (99,36\% de cancelación global):
+\begin{enumerate}
+  \item \textbf{Concentración masiva en turoperación y contingentes:} el \textbf{97,20\% de todas las reservas con depósito no reembolsable} proviene de dos segmentos intermediados: \emph{Groups} (9.172 reservas, 62,88\%) y \emph{Offline TA/TO} (5.006 reservas, 34,32\%). Los clientes particulares que reservan directo con tarifa no reembolsable son casi inexistentes (19 reservas, 0,13\%).
+  \item \textbf{Horizontes temporales muy amplios:} las reservas no reembolsables de \emph{Groups} y \emph{Offline TA/TO} se hicieron con medianas de \texttt{lead\_time} de \textbf{213 días} (más de 7 meses) y \textbf{177 días} (casi 6 meses), respectivamente.
+  \item \textbf{Mecanismo de negocio confirmado:} las tasas del 99,32\% en grupos y 99,94\% en agencias tradicionales reflejan contratos donde los intermediarios bloquearon cupos con gran antelación y cancelaron en bloque los no vendidos, reteniendo el hotel el depósito. Así, \texttt{deposit\_type = Non Refund} actúa en los datos como indicador de contingentes bloqueados de alto riesgo y no como penalización sobre el viajero particular.
+\end{enumerate}
+
+\begin{table}[H]
+  \centering
+  \small
+  \caption{Cruce \texttt{deposit\_type} $\times$ \texttt{market\_segment} para la condición \emph{Non Refund}.}
+  \label{tab:paradoja}
+  \begin{tabular}{lrrrrr}
+    \toprule
+    \textbf{Segmento} & \textbf{Reservas} & \textbf{\% del depósito} & \textbf{Tasa cancel.} & \textbf{Lead time med.} & \textbf{ADR prom.} \\
+    \midrule
+    Groups & 9.172 & 62,88\% & 99,32\% & 213 días & 84,48 € \\
+    Offline TA/TO & 5.006 & 34,32\% & 99,94\% & 177 días & 99,95 € \\
+    Corporate & 334 & 2,29\% & 93,41\% & 38 días & 89,22 € \\
+    Online TA & 56 & 0,38\% & 94,64\% & 7 días & 97,66 € \\
+    Direct & 19 & 0,13\% & 84,21\% & 163 días & 96,72 € \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Interpretación Analítica de las Visualizaciones}
+\label{subsec:viz_eda}
+
+Se presentan los siete gráficos del análisis exploratorio (distribuciones de anticipación, estacionalidad, segmentos de mercado, matriz de correlación de Pearson e histogramas y boxplots de las 13 variables numéricas). El código completo de todas las visualizaciones se encuentra en el Anexo~\ref{sec:anexo_eda}.
+
+\subsubsection{Gráfico 1: Distribución del Tiempo de Anticipación (\texttt{lead\_time})}
+\begin{itemize}
+  \item \textbf{Lectura visual:} asimetría positiva marcada. La mayor concentración está en reservas de pocos días de anticipación y la densidad decae gradualmente en una cola que supera los 700 días.
+  \item \textbf{Implicación de negocio:} conviven reservas de último minuto, con poco margen para cancelar, y un volumen relevante de inventario comprometido con más de medio año de antelación, donde el cambio de planes es más probable.
+\end{itemize}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.78\textwidth]{lead_time_hist.png}
+  \caption{Distribución del tiempo de anticipación de reserva (\texttt{lead\_time}).}
+  \label{fig:lead_time_hist}
+\end{figure}
+
+\subsubsection{Gráfico 2: Volumen Mensual de Llegadas por Tipo de Hotel}
+\begin{itemize}
+  \item \textbf{Lectura visual:} el City Hotel supera al Resort en todos los meses, con una meseta alta de marzo a octubre y mínimos en invierno. El Resort concentra un pico estival en julio y agosto.
+  \item \textbf{Implicación de negocio:} el resort concentra rentabilidad y riesgo en verano, mientras el hotel urbano distribuye su demanda en la temporada media-alta, impulsada por congresos, ferias y escapadas.
+\end{itemize}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.88\textwidth]{estacionalidad.png}
+  \caption{Volumen mensual de llegadas desagregado por tipo de hotel.}
+  \label{fig:estacionalidad}
+\end{figure}
+
+\subsubsection{Gráfico 3: Comparación de \texttt{lead\_time} según Estado de la Reserva}
+\begin{itemize}
+  \item \textbf{Lectura visual:} las canceladas tienen una mediana de 113 días frente a 45 de las no canceladas, y su primer cuartil (48 días) casi coincide con la mediana de las no canceladas.
+  \item \textbf{Implicación de negocio:} valida H1. Las reservas que terminan en cancelación se concertaron con horizontes mucho más amplios, lo que da al cliente margen para desistir.
+\end{itemize}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.72\textwidth]{lead_time_box.png}
+  \caption{Comparación de \texttt{lead\_time} según estado de la reserva (\texttt{is\_canceled}).}
+  \label{fig:lead_time_box}
+\end{figure}
+
+\subsubsection{Gráfico 4: Proporción de Cancelaciones por Segmento de Mercado (100\%)}
+\begin{itemize}
+  \item \textbf{Lectura visual:} \emph{Groups} presenta la mayor proporción de cancelaciones ($\sim 61\%$), seguido de \emph{Online TA} y \emph{Offline TA/TO} (34-37\%). \emph{Aviation}, \emph{Corporate}, \emph{Direct} y \emph{Complementary} quedan bajo el 22\%. \emph{Undefined} muestra 100\%, pero son solo 2 casos.
+  \item \textbf{Implicación de negocio:} muestra la vulnerabilidad de contingentes y agencias frente a la estabilidad de los canales propios y corporativos.
+\end{itemize}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.88\textwidth]{segmento.png}
+  \caption{Proporción de reservas confirmadas y canceladas por segmento de mercado (100\%).}
+  \label{fig:segmento}
+\end{figure}
+
+\subsubsection{Gráfico 5: Matriz de Correlación de Pearson}
+\label{subsec:pearson}
+
+\begin{lstlisting}[caption={Cálculo y visualización de la matriz de correlación de Pearson (sin códigos nominales).}, label={lst:pearson}]
+num_pearson = df.select_dtypes('number').drop(columns=['agent', 'company'])
+corr = num_pearson.corr(method='pearson')
+mascara = np.triu(np.ones_like(corr, dtype=bool))
+
+plt.figure(figsize=(13, 10))
+sns.heatmap(corr, mask=mascara, annot=True, fmt='.2f', cmap='RdBu_r', center=0,
+            vmin=-1, vmax=1, annot_kws={'size': 7}, linewidths=0.5)
+plt.title('Gráfico 5: Matriz de correlación de Pearson (variables numéricas)')
+guardar('pearson')
+plt.show()
+
+print(corr['is_canceled'].drop('is_canceled').sort_values(key=abs, ascending=False).round(3))
+\end{lstlisting}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\textwidth]{pearson.png}
+  \caption{Matriz de correlación de Pearson sobre variables numéricas (sin \texttt{agent} ni \texttt{company}).}
+  \label{fig:pearson}
+\end{figure}
+
+En la Figura~\ref{fig:pearson} se excluyen \texttt{agent} y \texttt{company} porque son identificadores nominales guardados como números. Las correlaciones lineales más altas con \texttt{is\_canceled} coinciden con lo esperado en el negocio: \texttt{lead\_time} tiene relación positiva ($+0{,}29$), mientras que las solicitudes especiales (\texttt{total\_of\_special\_requests}, $-0{,}23$), el estacionamiento (\texttt{required\_car\_parking\_spaces}, $-0{,}20$) y \texttt{booking\_changes} ($-0{,}14$) presentan relación negativa. Entre predictores, la mayor correlación estructural positiva está entre \texttt{stays\_in\_weekend\_nights} y \texttt{stays\_in\_week\_nights} ($+0{,}50$), esperable en estadías largas (el valor $-0{,}54$ entre \texttt{arrival\_date\_year} y \texttt{arrival\_date\_week\_number} es un artefacto de la ventana julio 2015 - agosto 2017); no aparecen colinealidades críticas entre columnas originales. Como Pearson solo mide relaciones lineales, en el modelado comparamos algoritmos lineales y basados en árboles.
+
+\subsubsection{Gráfico 6: Histogramas de Variables Numéricas por Estado}
+\label{subsec:hist}
+
+\begin{lstlisting}[caption={Generación de histogramas comparados por estado de la reserva para las 13 variables numéricas.}, label={lst:hist}]
+vars_dist = [
+    'lead_time', 'adr', 'stays_in_weekend_nights', 'stays_in_week_nights',
+    'adults', 'children', 'babies', 'previous_cancellations',
+    'previous_bookings_not_canceled', 'booking_changes',
+    'days_in_waiting_list', 'required_car_parking_spaces',
+    'total_of_special_requests'
+]
+
+fig, axes = plt.subplots(4, 4, figsize=(18, 13))
+axes_flat = axes.ravel()
+for ax, v in zip(axes_flat, vars_dist):
+    s = df[v].dropna()
+    p99 = s.quantile(0.99)
+    lim = p99 if p99 > 0 else s.quantile(0.999)
+    etq = 'P99' if p99 > 0 else 'P99.9'
+    datos = df[df[v].notna() & (df[v] <= lim)]
+    sns.histplot(data=datos, x=v, hue='is_canceled', stat='density', common_norm=False,
+                 element='step', discrete=datos[v].nunique() <= 15, ax=ax)
+    ax.set_title(f'{v}  (hasta {etq} = {lim:g})', fontsize=9.5)
+for ax in axes_flat[len(vars_dist):]:
+    ax.set_visible(False)
+fig.suptitle('Gráfico 6: Distribución de las 13 variables numéricas por estado (0 = no cancelada, 1 = cancelada)', y=1.01)
+plt.tight_layout()
+guardar('histogramas')
+plt.show()
+\end{lstlisting}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.98\textwidth]{histogramas.png}
+  \caption{Histogramas de las 13 variables numéricas por estado de la reserva (eje acotado en P99 o P99,9).}
+  \label{fig:histogramas}
+\end{figure}
+
+En la Figura~\ref{fig:histogramas} se incluyen las 13 variables numéricas de magnitud y conteo del dataset, incorporando explícitamente \texttt{children}, \texttt{babies}, \texttt{previous\_cancellations}, \texttt{previous\_bookings\_not\_canceled} y \texttt{required\_car\_parking\_spaces} (en \texttt{babies}, donde $P_{99} = 0$, el eje se extiende a $P_{99,9} = 1$ para mostrar los casos positivos). Se observa alta asimetría positiva en \texttt{lead\_time}, \texttt{adr}, \texttt{stays\_in\_week\_nights} y \texttt{days\_in\_waiting\_list}, además de fuerte concentración en cero en las variables discretas de conteo, lo que respalda usar mediana e IQR en lugar de media y Z-Score. Al comparar clases, las reservas confirmadas dominan en anticipaciones cortas, con solicitudes especiales ($\ge 1$) o estacionamiento requerido ($\ge 1$, casi sin cancelaciones), mientras que \texttt{previous\_cancellations} $\ge 1$ se concentra en reservas canceladas.
+
+\subsubsection{Gráfico 7: Boxplots de Variables Numéricas por Estado}
+\label{subsec:box}
+
+\begin{lstlisting}[caption={Generación de boxplots comparados por estado de la reserva para las 13 variables numéricas.}, label={lst:box}]
+fig, axes = plt.subplots(4, 4, figsize=(18, 13))
+axes_flat = axes.ravel()
+for ax, v in zip(axes_flat, vars_dist):
+    s = df[v].dropna()
+    p99 = s.quantile(0.99)
+    lim = p99 if p99 > 0 else s.quantile(0.999)
+    etq = 'P99' if p99 > 0 else 'P99.9'
+    fuera = int((s > lim).sum())
+    sns.boxplot(data=df, x='is_canceled', y=v, ax=ax, fliersize=1.5)
+    margen = max(0.3, (lim - s.min()) * 0.08)
+    ax.set_ylim(s.min() - margen, lim + margen)
+    ax.set_title(f'{v}  ({fuera} sobre {etq})', fontsize=9.5)
+for ax in axes_flat[len(vars_dist):]:
+    ax.set_visible(False)
+fig.suptitle('Gráfico 7: Boxplots de las 13 variables numéricas por estado (extremos analizados en Fase 3)', y=1.01)
+plt.tight_layout()
+guardar('boxplots')
+plt.show()
+\end{lstlisting}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.98\textwidth]{boxplots.png}
+  \caption{Boxplots de las 13 variables numéricas por estado de la reserva (conteo de valores extremos sobre el límite de visualización).}
+  \label{fig:boxplots}
+\end{figure}
+
+En la Figura~\ref{fig:boxplots}, \texttt{lead\_time} muestra la separación más clara entre ambas clases (las reservas canceladas presentan mediana e IQR desplazados hacia mayores anticipaciones), mientras que \texttt{total\_of\_special\_requests} se concentra en cero para las canceladas y en valores positivos para las confirmadas. En las variables de conteo muy concentradas en cero (\texttt{children}, \texttt{babies}, \texttt{previous\_cancellations}, \texttt{previous\_bookings\_not\_canceled}, \texttt{required\_car\_parking\_spaces}, \texttt{days\_in\_waiting\_list}), la caja colapsa en cero ($Q_1 = Q_3 = 0$) y los casos positivos aparecen como puntos extremos; en la Fase 3 (Sección~\ref{subsec:outliers}) se distingue caso por caso entre errores imposibles y extremos válidos del negocio.
+
+\newpage
+
+%=====================================================================
+\section{Fase 3 CRISP-DM: Preparación de los Datos}
+\label{sec:preparacion}
+%=====================================================================
+
+Esta fase transforma el dataset original en uno apto para el modelado. Cada decisión se basa en un hallazgo del EDA y se aplica en este orden: eliminación de variables con fuga, tratamiento de nulos, depuración de registros anómalos, variables derivadas y revisión de duplicados. La codificación y el escalado se dejan para después de la división entrenamiento/prueba (Sección~\ref{subsec:prep_exp1}), porque aprenden parámetros de los datos.
+
+\subsection{Eliminación de Variables con Fuga de Información}
+\label{subsec:leakage}
+
+El criterio para conservar o descartar una variable no es estadístico sino temporal: el modelo predice en el momento en que se crea la reserva, por lo que solo puede usar información disponible en ese instante. Cuatro variables no cumplen esta condición (Tabla~\ref{tab:leakage}) y se eliminan antes de cualquier otra transformación (Código~\ref{lst:leakage}), con lo que el conjunto pasa de \textbf{32 a 28 columnas}.
+
+\begin{lstlisting}[caption={Eliminación de cols\_leakage (salida: Atributos antes: 32; después: 28).}, label={lst:leakage}]
+import pandas as pd
+import numpy as np
+
+df_clean = df.copy()
+
+# Solo elimina las que aún estén presentes (permite reejecutar la celda)
+cols_leakage = [c for c in ['reservation_status', 'reservation_status_date',
+                            'assigned_room_type', 'booking_changes'] if c in df_clean.columns]
+df_clean = df_clean.drop(columns=cols_leakage)
+
+print(f"Atributos antes : {df.shape[1]}")
+print(f"Atributos después: {df_clean.shape[1]}")
+print(f"Eliminadas: {cols_leakage}")
+\end{lstlisting}
+
+\begin{table}[H]
+  \centering
+  \small
+  \caption{Variables eliminadas por fuga temporal de información.}
+  \label{tab:leakage}
+  \begin{tabular}{lp{3.8cm}p{7.4cm}}
+    \toprule
+    \textbf{Variable} & \textbf{Momento real de registro} & \textbf{Por qué produce fuga} \\
+    \midrule
+    \texttt{reservation\_status} & Al cerrar o anular la reserva & Coincide al 100\% con \texttt{is\_canceled} (\emph{Check-Out} = 0; \emph{Canceled} y \emph{No-Show} = 1). \\
+    \texttt{reservation\_status\_date} & Al registrarse el desenlace & Es posterior a la creación de la reserva por definición. \\
+    \texttt{assigned\_room\_type} & Cerca del \emph{check-in} & Las reservas con habitación reasignada cancelan 5,4\% frente a 41,6\%: a una reserva ya cancelada nunca se le asigna habitación física. \\
+    \texttt{booking\_changes} & Acumulada hasta llegada o cancelación & Guarda el total de cambios realizados días o meses después de crear la reserva; en el día 0 ese dato no existe. \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+En el caso de \texttt{booking\_changes}, que al inicio valga cero no justifica usarla: la columna guarda los cambios acumulados días o meses después, y el dataset no registra cuántos había al momento de predecir. Por rigor temporal se excluye para asegurar que el modelo funcione con información real al momento de reservar.
+
+\subsection{Tratamiento de Valores Nulos}
+\label{subsec:nulos}
+
+Solo cuatro variables presentan nulos y su origen es distinto (Tabla~\ref{tab:diagnostico_nulos}): en \texttt{children} y \texttt{country} falta realmente el dato, mientras que en \texttt{agent} y \texttt{company} el vacío describe el canal de venta. Por eso no se elimina ninguna fila: hacerlo por \texttt{company} descartaría el 94,31\% del dataset. El Código~\ref{lst:imputacion} aplica las cuatro reglas dejando \textbf{0 nulos restantes}:
+
+\begin{lstlisting}[caption={Imputación de valores nulos y creación de tiene\_convenio (salida: Nulos restantes: 0).}, label={lst:imputacion}]
+df_clean['children'] = df_clean['children'].fillna(0).astype(int)
+df_clean['country']  = df_clean['country'].fillna('UNK')
+df_clean['agent']    = df_clean['agent'].fillna(0).astype(int).astype(str)
+
+# Guarda: evita el error si la celda se ejecuta dos veces
+if 'company' in df_clean.columns:
+    df_clean['tiene_convenio'] = df_clean['company'].notna().astype(int)
+    df_clean = df_clean.drop(columns=['company'])
+
+print(f"Nulos restantes: {df_clean.isna().sum().sum()}")
+print(f"'tiene_convenio' creada: {'tiene_convenio' in df_clean.columns}")
+\end{lstlisting}
+
+\begin{itemize}
+  \item \textbf{\texttt{children} (4 nulos):} se imputa 0, que es la moda y la mediana; con cuatro registros cualquier criterio da el mismo resultado, y se restaura el tipo entero.
+  \item \textbf{\texttt{country} (488 nulos):} se crea la categoría \texttt{"UNK"}. Imputar la moda los asignaría a Portugal (40,87\%) y sesgaría los datos; además, estas reservas cancelan 13,73\% frente al 37,04\% global, así que la ausencia aporta información útil.
+  \item \textbf{\texttt{agent} (16.340 nulos):} se asigna el código \texttt{"0"} (sin agencia) y la variable se convierte a texto, porque es un identificador nominal y no una cantidad. Las reservas sin agencia cancelan 24,66\% frente a 39,00\% de las intermediadas.
+  \item \textbf{\texttt{company} (112.593 nulos):} se reemplaza por la variable binaria \texttt{tiene\_convenio}. Las 352 empresas tienen en promedio menos de 20 reservas cada una, pero tener convenio sí marca una diferencia clara: 17,52\% de cancelación frente a 38,22\% sin convenio.
+\end{itemize}
+
+\noindent\textbf{Descarte de \texttt{KNNImputer}:} se descartan métodos basados en distancias, como \texttt{KNNImputer}, debido a la escala del dataset (119.390 registros), la alta cardinalidad de las variables categóricas afectadas (\texttt{country}, \texttt{agent}) y el hecho de que en \texttt{company} la ausencia (94,31\%) corresponde a reservas particulares sin convenio corporativo y no a datos faltantes.
+
+\subsection{Tratamiento de Valores Atípicos}
+\label{subsec:outliers}
+
+Se cuantificaron los atípicos de las 13 variables numéricas con el criterio del Rango Intercuartílico (IQR), preferido al Z-Score porque \texttt{lead\_time} y \texttt{adr} son muy asimétricas y la media y la desviación se desplazan de forma considerable con valores muy extremos, mientras que el trabajo con cuartiles no se ve afectado. Para cada variable se comparó la tasa de cancelación de los atípicos con la del resto (Tabla~\ref{tab:iqr_completo}).
+
+\begin{table}[H]
+  \centering
+  \caption{Evaluación de valores atípicos, tasa de cancelación y decisión para las 13 variables numéricas.}
+  \label{tab:iqr_completo}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{llrrrp{2.8cm}p{4.3cm}}
+    \toprule
+    \textbf{Variable} & \textbf{Grupo comparado} & \textbf{$n$ grupo} & \textbf{Tasa grp.} & \textbf{Tasa resto} & \textbf{Naturaleza} & \textbf{Decisión} \\
+    \midrule
+    \texttt{lead\_time} & Atípicos IQR & 3.005 & 66,69\% & 36,28\% & Legítimo & Conservar (señal de alto riesgo). \\
+    \texttt{adr} & Atípicos IQR & 3.793 & 38,73\% & 36,99\% & 2 errores + cola & Eliminar $-6{,}38$ y 5.400 €; conservar 211-510 €. \\
+    \texttt{total\_noches} & Atípicos IQR & 5.257 & 35,74\% & 37,10\% & 645 errores + largas & Eliminar 0 noches; conservar $>7$ noches. \\
+    \texttt{stays\_in\_week\_nights} & Atípicos IQR & 3.354 & 34,68\% & 37,11\% & Legítimo & Conservar (fuera de \texttt{NUM} por colinealidad). \\
+    \texttt{stays\_in\_weekend\_nights} & Atípicos IQR & 265 & 55,09\% & 37,00\% & Legítimo & Conservar (fuera de \texttt{NUM} por colinealidad). \\
+    \texttt{total\_of\_special\_requests} & Atípicos IQR & 2.877 & 16,82\% & 37,54\% & Legítimo & Conservar (4-5 solicitudes son señal válida). \\
+    \texttt{adults} & Distinto moda & 29.710 & 30,18\% & 39,32\% & 180 sin ocup. + grp. & Eliminar 0 huéspedes; conservar grupos. \\
+    \texttt{children} & Distinto moda & 8.590 & 36,39\% & 37,09\% & 1 imposible & Eliminar reserva con 10 niños. \\
+    \texttt{babies} & Distinto moda & 917 & 18,21\% & 37,19\% & 2 imposibles & Eliminar reservas con 9 y 10 bebés. \\
+    \texttt{previous\_cancellations} & Distinto moda & 6.484 & 91,64\% & 33,91\% & Legítimo & Conservar (atípicos cancelan 91,6\%). \\
+    \texttt{previous\_bookings\_not\_canc.} & Distinto moda & 3.620 & 5,52\% & 38,03\% & Legítimo & Conservar (clientes recurrentes). \\
+    \texttt{days\_in\_waiting\_list} & Distinto moda & 3.698 & 63,79\% & 36,19\% & Legítimo & Conservar (esperas largas existen). \\
+    \texttt{required\_car\_parking\_spaces} & Distinto moda & 7.416 & 0,00\% & 39,49\% & Legítimo & Conservar (compromiso fuerte). \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+En \textbf{siete variables} (\texttt{adults}, \texttt{children}, \texttt{babies}, \texttt{previous\_cancellations}, \texttt{previous\_bookings\_not\_canceled}, \texttt{days\_in\_waiting\_list} y \texttt{required\_car\_parking\_spaces}) $Q_1 = Q_3$ y el IQR vale cero, por lo que cualquier valor distinto del más frecuente quedaría marcado como atípico; en \texttt{adults} se descartaría el 24,88\% de las reservas. En ellas se compara el valor distinto de la moda y la revisión es operativa. Se distinguen tres casos:
+\begin{itemize}
+  \item \textbf{Errores comprobables, que se eliminan:} tarifas imposibles ($-6{,}38$ € y 5.400 €, sin registros entre 511 € y 5.399 €), 180 reservas sin huéspedes, 645 con 0 noches y 3 con ocupación imposible (9 y 10 bebés, y 10 niños, tras un vacío total desde 2 bebés y 3 niños).
+  \item \textbf{Extremos válidos del negocio, que se conservan:} los 3.005 atípicos de \texttt{lead\_time} cancelan 66,69\% frente a 36,28\%, y quienes ya cancelaron antes vuelven a cancelar el 91,64\% de las veces. Eliminarlos borraría justamente las señales de mayor riesgo.
+  \item \textbf{Cola tarifaria alta, que se conserva:} las tarifas entre 211 € y 510 € cancelan 38,73\%, casi igual que el resto (36,99\%); corresponden a habitaciones superiores y de temporada alta.
+\end{itemize}
+
+\begin{lstlisting}[caption={Depuración exclusiva de errores comprobables (salida: 830 eliminadas; 118.560 finales).}, label={lst:outliers_drop}]
+n_inicial = len(df_clean)
+
+mask_adr = (df_clean['adr'] < 0) | (df_clean['adr'] > 1000)
+print(f"ADR fuera de rango comercial: {mask_adr.sum()}")
+df_clean = df_clean[~mask_adr]
+
+huespedes = df_clean['adults'] + df_clean['children'] + df_clean['babies']
+print(f"Reservas sin huéspedes: {(huespedes == 0).sum()}")
+df_clean = df_clean[huespedes > 0]
+
+print(f"Estancias de 0 noches: {(df_clean.total_noches == 0).sum()}")
+df_clean = df_clean[df_clean.total_noches > 0]
+
+# Registros imposibles: ninguna habitación admite 9-10 bebés o 10 niños
+mask_imposible = (df_clean['babies'] >= 9) | (df_clean['children'] >= 10)
+print(f"Registros con ocupación imposible: {mask_imposible.sum()}")
+df_clean = df_clean[~mask_imposible]
+
+n_final = len(df_clean)
+print(f"\nEliminadas: {n_inicial - n_final} ({(n_inicial-n_final)/n_inicial*100:.2f}%)")
+print(f"Registros finales: {n_final}")
+print(f"Tasa de cancelación: {df_clean['is_canceled'].mean()*100:.2f}%")
+print(f"ADR máximo tras depurar: {df_clean.adr.max():.2f} €")
+\end{lstlisting}
+
+\begin{table}[H]
+  \centering
+  \caption{Resumen de registros depurados por errores comprobables.}
+  \label{tab:outliers_eliminados}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{lrrp{6.4cm}}
+    \toprule
+    \textbf{Criterio de depuración} & \textbf{Filas} & \textbf{\%} & \textbf{Fundamento} \\
+    \midrule
+    \texttt{adr} menor que 0 o mayor que 1.000 € & 2 & $<0{,}01\%$ & Tarifa negativa ($-6{,}38$ €) y error aislado de 5.400 €. \\
+    Sin huéspedes (\texttt{adults+children+babies = 0}) & 180 & 0,15\% & Inconsistencia operativa: reserva sin ocupantes. \\
+    Estancia de 0 noches (\texttt{total\_noches = 0}) & 645 & 0,54\% & No genera pernoctación ni ocupa inventario nocturno. \\
+    Ocupación imposible (\texttt{babies >= 9} o \texttt{children >= 10}) & 3 & $<0{,}01\%$ & Errores de tipeo tras vacío total desde 2 bebés / 3 niños. \\
+    \midrule
+    \textbf{Total eliminado} & \textbf{830} & \textbf{0,70\%} & \textbf{Se conserva el 99,30\% (118.560 registros; ADR máx. 510,00 €).} \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+Se conserva el \textbf{99,30\%} de los registros (\textbf{118.560}), el ADR máximo queda en \textbf{510,00 €} y la tasa de cancelación apenas cambia, de 37,04\% a \textbf{37,26\%}.
+
+\subsection{Variables Derivadas}
+\label{subsec:derivadas}
+
+El dataset reparte en varias columnas valores que el negocio trata como uno solo: la estancia está dividida en noches de semana y de fin de semana, y el grupo en adultos, niños y bebés. La Tabla~\ref{tab:derivadas} resume las siete variables derivadas creadas.
+
+\begin{table}[H]
+  \centering
+  \small
+  \caption{Variables derivadas creadas en la Fase 3.}
+  \label{tab:derivadas}
+  \begin{tabular}{llp{6.5cm}}
+    \toprule
+    \textbf{Variable} & \textbf{Cómo se calcula} & \textbf{Para qué} \\
+    \midrule
+    \texttt{total\_noches} & Noches de semana + fin de semana & Unidad con que el hotel mide la estancia. \\
+    \texttt{total\_huespedes} & Adultos + niños + bebés & Ocupación de la habitación. \\
+    \texttt{es\_familia} & 1 si viajan niños o bebés & Conserva la presencia de menores. \\
+    \texttt{adr\_por\_persona} & \texttt{adr / total\_huespedes} & Tarifa ajustada al tamaño del grupo. \\
+    \texttt{mes\_sin}, \texttt{mes\_cos} & $\sin / \cos(2\pi \cdot \text{mes} / 12)$ & Diciembre y enero quedan contiguos (Figura~\ref{fig:estacionalidad}). \\
+    \texttt{ratio\_canc\_previas} & Cancelaciones previas / reservas previas & Historial comparable entre clientes. \\
+    \texttt{tiene\_convenio} & 1 si \texttt{company} no es nulo & Reemplaza el código de empresa (Sección~\ref{subsec:nulos}). \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\noindent\textbf{Codificación cíclica del mes (\texttt{mes\_sin}, \texttt{mes\_cos}):} dejar el mes como número entero del 1 al 12 crearía una distancia artificial entre diciembre (12) y enero (1), cuando son meses seguidos. Proyectar el mes en una circunferencia con seno y coseno preserva esa continuidad anual y recoge la estacionalidad vista en el Gráfico 2 (Figura~\ref{fig:estacionalidad}).
+
+\subsection{Duplicados y Verificación}
+\label{subsec:duplicados}
+
+Tras la limpieza hay \textbf{33.978 filas idénticas (28,7\%)}. Como el dataset no tiene un identificador de reserva, no se puede distinguir un error de duplicación de una reserva grupal con varias habitaciones iguales, situación común en el segmento \emph{Groups} (16,59\% de la base y 61,06\% de cancelación). Por eso se conservan y se marcan con la columna auxiliar \texttt{es\_duplicado}, que no entra al modelo. El riesgo asumido es que una fila y su copia queden repartidas entre entrenamiento y prueba, lo que infla las métricas; su efecto se mide en la Sección~\ref{subsec:generalizacion}.
+
+El conjunto final verificado tiene \textbf{118.560 registros, 38 columnas, 0 nulos, 0 valores infinitos y una tasa de cancelación de 37,26\%}. La codificación de categóricas y el escalado se aplican después de dividir los datos, ajustándolos solo con el conjunto de entrenamiento para no filtrar información de la prueba.
+
+\newpage
+
+%=====================================================================
+\section{Fase 4 CRISP-DM: Modelado}
+\label{sec:modelado}
+%=====================================================================
+
+El modelado se desarrolló en dos experimentos sobre la misma partición de datos. El Experimento 1 entrenó tres clasificadores con hiperparámetros elegidos manualmente; el Experimento 2 los optimizó con validación cruzada y \texttt{GridSearchCV}. Finalmente se aplicó clustering no supervisado para segmentar las reservas.
+
+\subsection{Experimento 1: Entrenamiento con Hiperparámetros Manuales (Resumen de Referencia)}
+\label{subsec:exp1}
+
+De acuerdo con los instructivos del Parcial 3 y del Examen Transversal, el Experimento 1 no se vuelve a ejecutar: esta sección resume sus resultados, ya corregidos según la preparación de la Fase 3, como referencia para la comparación.
+
+\subsubsection{Variables, División Entrenamiento/Prueba y Preprocesamiento}
+\label{subsec:prep_exp1}
+
+La variable objetivo es \texttt{is\_canceled}. Como predictores se usan \textbf{18 variables numéricas y 9 categóricas (27 en total)}. Se excluyen \texttt{adults}, \texttt{children}, \texttt{babies} y las noches de semana y fin de semana, porque sus sumas definen exactamente \texttt{total\_huespedes} y \texttt{total\_noches}; mantener ambos generaría dependencia lineal exacta en la Regresión Logística (Código~\ref{lst:split}).
+
+\begin{lstlisting}[caption={Listas NUM (18), CAT (9) y partición 80/20 estratificada (salida: 94.848 train / 23.712 test).}, label={lst:split}]
+from sklearn.model_selection import train_test_split
+
+# 1. Definición de variables predictoras (18 numéricas parsimoniosas)
+NUM = ['lead_time','total_noches','total_huespedes',
+       'adr','adr_por_persona','previous_cancellations','previous_bookings_not_canceled',
+       'ratio_canc_previas','days_in_waiting_list',
+       'required_car_parking_spaces','total_of_special_requests','mes_sin','mes_cos',
+       'arrival_date_week_number','is_repeated_guest','tiene_convenio','es_familia',
+       'arrival_date_year']
+
+CAT = ['hotel','meal','country','market_segment','distribution_channel',
+       'deposit_type','customer_type','reserved_room_type','agent']
+
+# 2. Control previo a la partición
+requeridas = NUM + CAT + ['is_canceled', 'es_duplicado', 'fecha_llegada']
+faltantes = [c for c in requeridas if c not in df_clean.columns]
+
+if faltantes:
+    raise ValueError(f"Faltan columnas requeridas en df_clean: {faltantes}")
+else:
+    print(f"Todas las columnas presentes. df_clean: {df_clean.shape}")
+    print(f"Nulos: {df_clean.isna().sum().sum()} | Tasa cancelación: {df_clean.is_canceled.mean()*100:.2f}%")
+
+# 3. Partición de datos
+X   = df_clean[NUM + CAT]
+y   = df_clean['is_canceled']
+dup = df_clean['es_duplicado']
+
+X_tr, X_te, y_tr, y_te, dup_tr, dup_te = train_test_split(
+    X, y, dup, test_size=0.2, random_state=42, stratify=y
+)
+
+print(f"Entrenamiento: {X_tr.shape} | Prueba: {X_te.shape}")
+print(f"Tasa de cancelación - train: {y_tr.mean()*100:.2f}% | test: {y_te.mean()*100:.2f}%")
+print('NUM:', NUM)
+print('CAT:', CAT)
+\end{lstlisting}
+
+Se eligió una división \textbf{80/20 estratificada} (\texttt{random\_state=42}): \textbf{94.848 registros de entrenamiento} y \textbf{23.712 de prueba} (8.835 cancelaciones), ambos con 37,26\% de cancelación. El 20\% entrega una prueba suficientemente grande para comparar modelos con estabilidad, y el 80\% conserva datos de los segmentos minoritarios para entrenar.
+
+\noindent\textbf{Agrupación de alta cardinalidad:} \texttt{country} (171 categorías en entrenamiento) y \texttt{agent} (323) generarían cientos de columnas casi vacías al codificarlas. Se conservan las 20 categorías más frecuentes de cada una, calculadas solo con el conjunto de entrenamiento, y el resto se agrupa como \texttt{"OTROS"} (21 categorías por variable; Código~\ref{lst:top20}). En el Experimento 2 este paso se traslada al \texttt{Pipeline} (Sección~\ref{subsec:pipeline_exp2}).
+
+\begin{lstlisting}[caption={Agrupación Top-20 sobre entrenamiento (salida: cardinalidad antes 171/323, después 21/21).}, label={lst:top20}]
+print("Cardinalidad antes:",
+      {c: X_tr[c].nunique() for c in ['country', 'agent']})
+
+# Top-20 calculado SOLO con el conjunto de entrenamiento
+tops = {c: set(X_tr[c].value_counts().head(20).index) for c in ['country', 'agent']}
+
+def agrupar(Xd):
+    Xd = Xd.copy()
+    for c, keep in tops.items():
+        Xd[c] = np.where(Xd[c].isin(keep), Xd[c], 'OTROS')
+    return Xd
+
+X_tr, X_te = agrupar(X_tr), agrupar(X_te)
+
+print("Cardinalidad después:",
+      {c: X_tr[c].nunique() for c in ['country', 'agent']})
+\end{lstlisting}
+
+\noindent\textbf{Codificación y escalado:} como el dataset mezcla columnas numéricas y categóricas, se utiliza un \texttt{ColumnTransformer} (Código~\ref{lst:coltrans}) que se ajusta solo con entrenamiento y luego se aplica a prueba para no filtrar información:
+\begin{itemize}
+  \item \textbf{Codificación (\texttt{OneHotEncoder}):} se aplica a las 9 variables categóricas. Son nominales, sin orden entre sus categorías; un \texttt{LabelEncoder} asignaría números consecutivos e introduciría un orden inexistente. One-Hot crea una columna binaria por categoría; \texttt{handle\_unknown='ignore'} evita errores ante categorías nuevas en prueba y \texttt{min\_frequency=20} agrupa categorías con menos de 20 registros.
+  \item \textbf{Escalado (\texttt{StandardScaler}):} las 18 variables numéricas quedan con media 0 y desviación 1. Es necesario para la Regresión Logística porque \texttt{lead\_time} va de 0 a 709 días y \texttt{total\_of\_special\_requests} de 0 a 5; sin escalar, las variables de mayor rango dominarían la optimización. En los árboles no cambia los cortes, pero se aplica igual para que los tres modelos reciban los mismos datos.
+\end{itemize}
+Las \textbf{27 variables se convierten en 96 columnas} (18 numéricas escaladas y 78 binarias). Sin la agrupación Top-20, \texttt{country} y \texttt{agent} habrían generado casi 500 columnas muy dispersas.
+
+\begin{lstlisting}[caption={ColumnTransformer para escalado y One-Hot Encoding (salida: 27 variables a 96 columnas).}, label={lst:coltrans}]
+from sklearn.compose import ColumnTransformer
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import OneHotEncoder, StandardScaler
+
+prep = ColumnTransformer([
+    ('num', StandardScaler(), NUM),
+    ('cat', OneHotEncoder(handle_unknown='ignore', min_frequency=20), CAT)
+])
+
+# Evidencia del resultado de las transformaciones
+prep.fit(X_tr)
+X_tr_prep = prep.transform(X_tr)
+
+print(f"Dimensión antes  : {X_tr.shape[1]} variables "
+      f"({len(NUM)} numéricas + {len(CAT)} categóricas)")
+print(f"Dimensión después: {X_tr_prep.shape[1]} columnas")
+print(f"  - Numéricas escaladas  : {len(NUM)}")
+print(f"  - Generadas por One-Hot: "
+      f"{len(prep.named_transformers_['cat'].get_feature_names_out())}")
+
+num_scaled = X_tr_prep[:, :len(NUM)].toarray()
+print(f"\nVerificación del escalado - media: {num_scaled.mean():.2e} | "
+      f"desviación: {num_scaled.std():.4f}")
+print("\nEjemplo de columnas generadas:")
+print(list(prep.named_transformers_['cat'].get_feature_names_out()[:8]))
+\end{lstlisting}
+
+\subsubsection{Modelos e Hiperparámetros Manuales}
+
+Se eligieron tres algoritmos de familias distintas para comparar enfoques que capturan los patrones de forma diferente:
+\begin{enumerate}
+  \item \textbf{Regresión Logística (modelo lineal):} estima la probabilidad de cancelación como una combinación lineal de los predictores, luego transformada por la función sigmoide. Sus coeficientes son directamente interpretables: indican dirección y magnitud con que cada variable afecta la probabilidad, lo que facilita traducir el modelo a reglas comerciales. Sirve además como referencia para ver si se justifica un modelo más complejo.
+  \item \textbf{Árbol de Decisión (modelo no lineal basado en reglas):} separa los datos con cortes sucesivos sobre las variables. Captura interacciones que el modelo lineal no representa (como que el efecto de \texttt{lead\_time} dependa del segmento de mercado, visto en el EDA) y genera reglas fáciles de revisar.
+  \item \textbf{Random Forest (ensamble):} entrena muchos árboles sobre muestras y subconjuntos de variables distintos, y promedia sus predicciones. Conserva la capacidad del árbol para capturar interacciones y reduce su alta varianza. Suele rendir bien en datos tabulares que mezclan variables numéricas y categóricas, como este.
+\end{enumerate}
+
+La Tabla~\ref{tab:hiper_exp1} resume los hiperparámetros fijados manualmente para comparar las tres familias en igualdad de condiciones antes de la optimización del Experimento 2.
+
+\begin{table}[H]
+  \centering
+  \small
+  \caption{Hiperparámetros manuales definidos en el Experimento 1.}
+  \label{tab:hiper_exp1}
+  \begin{tabular}{llcp{7.4cm}}
+    \toprule
+    \textbf{Modelo} & \textbf{Hiperparámetro} & \textbf{Valor} & \textbf{Función y criterio} \\
+    \midrule
+    Regresión Logística & \texttt{solver} / \texttt{C} & \texttt{'lbfgs'} / 1,0 & Optimizador e inverso de regularización L2 (por defecto); evita coeficientes extremos. \\
+                        & \texttt{max\_iter} & 1.000 & Iteraciones del optimizador; con 100 (defecto) no converge con 96 columnas. \\
+                        & \texttt{class\_weight} & \texttt{'balanced'} & Da más peso a la clase minoritaria para compensar el desbalance 63/37. \\
+    \midrule
+    Árbol de Decisión   & \texttt{criterion} & \texttt{'gini'} & Medida de impureza para elegir cada corte. \\
+                        & \texttt{max\_depth} & 8 & Sin límite el árbol memoriza; 8 niveles permiten hasta 256 reglas finales. \\
+                        & \texttt{min\_samples\_leaf} & 50 & Mínimo de registros por hoja; evita reglas basadas en pocos casos. \\
+    \midrule
+    Random Forest       & \texttt{n\_estimators} & 200 & Número de árboles; desde unos 200 la mejora se estabiliza. \\
+                        & \texttt{max\_features} & \texttt{'sqrt'} & Variables candidatas en cada corte (raíz del total); diversifica los árboles. \\
+                        & \texttt{min\_samples\_leaf} & 2 & Menos restrictivo que en el árbol solo, porque el promedio controla el sobreajuste. \\
+    \midrule
+    Los tres            & \texttt{random\_state} & 42 & Reproducibilidad en la misma partición. \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsubsection{Entrenamiento, Métricas y Muestra de Predicciones}
+
+El Código~\ref{lst:exp1_fit} ejecuta el entrenamiento y evaluación de los tres clasificadores sobre la base depurada sin \texttt{booking\_changes} ($n = 23{.}712$ en prueba). Los resultados recalculados se resumen en la Tabla~\ref{tab:metricas_exp1} y una muestra de 10 predicciones en la Tabla~\ref{tab:muestra_pred}. Se recalcula sobre esta base corregida para comparar el Experimento 2 contra exactamente los mismos registros y predictores; adicionalmente, la Tabla~\ref{tab:exp1_p2_vs_recalc} distingue esta base recalculada de las cifras originales entregadas en el Parcial 2 (donde aún figuraba \texttt{booking\_changes}, $n = 23{.}713$). La Regresión Logística logra buen Recall pero la menor Precision; el Árbol hace lo contrario; Random Forest supera a ambos en todas las métricas.
+
+\begin{lstlisting}[caption={Definición de modelos y bucle de entrenamiento/predicción del Experimento 1.}, label={lst:exp1_fit}]
+modelos = {
+    'Regresión Logística': LogisticRegression(max_iter=1000,
+                                              class_weight='balanced',
+                                              random_state=42),
+    'Árbol de Decisión':   DecisionTreeClassifier(max_depth=8,
+                                                  min_samples_leaf=50,
+                                                  random_state=42),
+    'Random Forest':       RandomForestClassifier(n_estimators=200,
+                                                  min_samples_leaf=2,
+                                                  n_jobs=-1,
+                                                  random_state=42),
+}
+
+resultados, pipes, preds, probas = [], {}, {}, {}
+for nombre, modelo in modelos.items():
+    pipe = Pipeline([('prep', prep), ('clf', modelo)])
+    pipe.fit(X_tr, y_tr)
+    p  = pipe.predict(X_te)
+    pr = pipe.predict_proba(X_te)[:, 1]
+    resultados.append({
+        'Modelo':    nombre,
+        'Accuracy':  accuracy_score(y_te, p),
+        'Precision': precision_score(y_te, p, zero_division=0),
+        'Recall':    recall_score(y_te, p, zero_division=0),
+        'F1-Score':  f1_score(y_te, p, zero_division=0),
+        'ROC-AUC':   roc_auc_score(y_te, pr)})
+    pipes[nombre], preds[nombre], probas[nombre] = pipe, p, pr
+
+tabla = pd.DataFrame(resultados).set_index('Modelo').round(4)
+display(tabla)
+\end{lstlisting}
+
+\begin{table}[H]
+  \centering
+  \small
+  \caption{Desempeño en el conjunto de prueba ($n = 23{.}712$) - Experimento 1 recalculado sin \texttt{booking\_changes}.}
+  \label{tab:metricas_exp1}
+  \begin{tabular}{lccccc}
+    \toprule
+    \textbf{Modelo} & \textbf{Accuracy} & \textbf{Precision} & \textbf{Recall} & \textbf{F1-Score} & \textbf{ROC-AUC} \\
+    \midrule
+    Regresión Logística & 0,8194 & 0,7369 & 0,8016 & 0,7679 & 0,9061 \\
+    Árbol de Decisión & 0,8401 & 0,8122 & 0,7426 & 0,7759 & 0,9119 \\
+    \textbf{Random Forest} & \textbf{0,8875} & \textbf{0,8793} & \textbf{0,8091} & \textbf{0,8427} & \textbf{0,9581} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \footnotesize
+  \caption{Distinción entre resultados originales del Parcial 2 (con \texttt{booking\_changes}) y Experimento 1 recalculado (sin \texttt{booking\_changes}).}
+  \label{tab:exp1_p2_vs_recalc}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{lcccc}
+    \toprule
+    \textbf{Modelo} & \textbf{F1 Parcial 2 original ($n = 23{.}713$)} & \textbf{AUC Parcial 2 original} & \textbf{F1 Exp. 1 recalculado ($n = 23{.}712$)} & \textbf{AUC Exp. 1 recalculado} \\
+    \midrule
+    Regresión Logística & 0,7655 & 0,9052 & 0,7679 & 0,9061 \\
+    Árbol de Decisión & 0,7698 & 0,9100 & 0,7759 & 0,9119 \\
+    \textbf{Random Forest} & \textbf{0,8399} & \textbf{0,9580} & \textbf{0,8427} & \textbf{0,9581} \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+Como se observa en la Tabla~\ref{tab:exp1_p2_vs_recalc}, retirar \texttt{booking\_changes} y los tres registros de ocupación imposible no degradó la capacidad predictiva (en Random Forest el F1 pasó de 0,8399 a 0,8427 y el costo base estimado de 853.042 € a 840.796 €), confirmando que el modelo no dependía artificialmente de esa variable con fuga temporal.
+
+\begin{table}[H]
+  \centering
+  \scriptsize
+  \caption{Muestra de 10 predicciones con valor real, predicho y probabilidad estimada por Random Forest (Exp. 1).}
+  \label{tab:muestra_pred}
+  \begin{tabular}{rlrllccccr}
+    \toprule
+    \textbf{ID} & \textbf{Hotel} & \textbf{Lead} & \textbf{Segmento} & \textbf{Depósito} & \textbf{Real} & \textbf{LR} & \textbf{DT} & \textbf{RF} & \textbf{$P(\text{RF})$} \\
+    \midrule
+    37025 & Resort Hotel & 335 & Online TA & No Deposit & 0 & 1 & 0 & 1 & 0,545 \\
+    94072 & City Hotel & 0 & Direct & No Deposit & 0 & 0 & 0 & 0 & 0,029 \\
+    7879 & Resort Hotel & 346 & Online TA & No Deposit & 1 & 1 & 1 & 1 & 0,816 \\
+    67307 & City Hotel & 157 & Groups & Non Refund & 1 & 1 & 1 & 1 & 1,000 \\
+    64275 & City Hotel & 89 & Online TA & No Deposit & 1 & 1 & 1 & 1 & 0,661 \\
+    59681 & City Hotel & 106 & Online TA & No Deposit & 1 & 0 & 0 & 0 & 0,294 \\
+    63318 & City Hotel & 41 & Online TA & No Deposit & 1 & 1 & 0 & 0 & 0,451 \\
+    44861 & City Hotel & 36 & Offline TA/TO & No Deposit & 0 & 0 & 0 & 0 & 0,053 \\
+    13632 & Resort Hotel & 77 & Offline TA/TO & Non Refund & 1 & 1 & 1 & 1 & 0,990 \\
+    81208 & City Hotel & 12 & Offline TA/TO & No Deposit & 0 & 0 & 0 & 0 & 0,014 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsubsection{Matrices de Confusión, Costo Estimado bajo Supuestos y Selección del Exp. 1}
+\label{subsec:costos_exp1}
+
+La Figura~\ref{fig:matrices_exp1} y la Tabla~\ref{tab:matrices_exp1} desglosan los errores operativos. Un falso positivo (FP) es una reserva marcada como cancelación cuyo huésped sí llega: si el hotel sobrevendió, debe reubicarlo. Un falso negativo (FN) es una cancelación no anticipada: la habitación queda vacía; en el escenario sin reventa se supone que se pierde el ingreso de la estadía, mientras que si la habitación se revende la pérdida es menor. Random Forest es el único que reduce ambos errores a la vez.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.98\textwidth]{matrices_exp1.png}
+  \caption{Matrices de confusión de los tres clasificadores en el conjunto de prueba (Experimento 1).}
+  \label{fig:matrices_exp1}
+\end{figure}
+
+Para traducir los errores a dinero se usan supuestos explícitos, no costos reales del hotel. Un FN se valora como el ingreso de una estadía media que no se revende: $\text{ADR medio} \times \text{noches medias} \times (1 - \%\text{ reventa}) = 102{,}48\text{ €} \times 3{,}44 = 353{,}02\text{ €}$ cuando no se revende nada. Una cancelación no implica necesariamente perder todo el ingreso, porque parte de las habitaciones se revende; por eso se evalúan reventas de 0\%, 25\%, 50\% y 75\%. Un FP se valora en 150, 250 o 350 € (traslado, compensación y daño reputacional), formando \textbf{12 escenarios}.
+
+\begin{table}[H]
+  \centering
+  \small
+  \caption{Matrices de confusión y costo estimado bajo supuestos en el Experimento 1 (12 escenarios).}
+  \label{tab:matrices_exp1}
+  \begin{tabular}{lrrrrrr}
+    \toprule
+    \textbf{Modelo} & \textbf{VN} & \textbf{FP} & \textbf{FN} & \textbf{VP} & \textbf{Costo base (€)} & \textbf{Rango 12 escenarios (€)} \\
+    \midrule
+    Regresión Logística & 12.348 & 2.529 & 1.753 & 7.082 & 1.251.096 & 534.061 - 1.503.996 \\
+    Árbol de Decisión & 13.360 & 1.517 & 2.274 & 6.561 & 1.182.020 & 428.242 - 1.333.720 \\
+    \textbf{Random Forest} & \textbf{13.896} & \textbf{981} & \textbf{1.687} & \textbf{7.148} & \textbf{840.796} & \textbf{296.037 - 938.896} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Random Forest tiene el menor costo estimado en los 12 escenarios del Experimento 1. Estas cifras son órdenes de magnitud bajo los supuestos indicados, no beneficios comprobados: dependen de cuánto logre revender el hotel y de cuánto le cueste realmente reubicar a un huésped.
+
+\noindent\textbf{Modelo seleccionado en el Experimento 1:} Random Forest tiene el mejor F1 (0,8427) y ROC-AUC (0,9581), reduce a la vez FP y FN, y cumple las tres metas de la Sección~\ref{subsec:criterios} (Recall 0,8091; Precision 0,8793; ROC-AUC 0,9581). En el escenario base su costo estimado es 341.224 € menor que el del Árbol y 410.300 € menor que el de la Regresión Logística.
+
+%---------------------------------------------------------------------
+\subsection{Experimento 2: Validación Cruzada, GridSearchCV y ROC-AUC}
+\label{subsec:exp2}
+
+El Experimento 2 busca de forma sistemática los hiperparámetros de los mismos tres algoritmos. Para que la comparación con el Experimento 1 sea válida, se mantienen exactamente los mismos registros de entrenamiento (94.848) y de prueba (23.712), las mismas 27 variables y la misma preparación.
+
+\subsubsection{Copias Independientes y Pipeline sin Fuga de Información}
+\label{subsec:pipeline_exp2}
+
+Se crean copias de entrenamiento y prueba desde el dataset preparado usando los mismos índices del Experimento 1, pero sin la agrupación Top-20 aplicada (Código~\ref{lst:raw_copies}), porque ahora esa agrupación se hace dentro del \texttt{Pipeline}.
+
+\begin{lstlisting}[caption={Copias independientes sin agrupar sobre los mismos índices del Experimento 1.}, label={lst:raw_copies}]
+X_tr_raw = df_clean.loc[X_tr.index, NUM + CAT].copy()
+X_te_raw = df_clean.loc[X_te.index, NUM + CAT].copy()
+
+assert X_tr_raw.index.equals(y_tr.index) and X_te_raw.index.equals(y_te.index)
+print(f"Entrenamiento: {X_tr_raw.shape} | Prueba: {X_te_raw.shape}")
+print(f"Sin agrupar: country {X_tr_raw['country'].nunique()} categorías, agent {X_tr_raw['agent'].nunique()}")
+\end{lstlisting}
+
+En el Experimento 1 el Top-20 de \texttt{country} y \texttt{agent} se calculó una vez con todo el conjunto de entrenamiento. Dentro de una validación cruzada eso sería fuga de información: el fold de validación influiría en qué categorías se conservan. Para evitarlo se creó el transformador \texttt{AgrupadorTopN}, que hereda de las clases base \texttt{BaseEstimator} y \texttt{TransformerMixin} de scikit-learn para exponer la interfaz estándar \texttt{fit}/\texttt{transform} y aprender el Top-20 solo con los datos que recibe en \texttt{fit}. Se ubica en un \texttt{Pipeline} junto con el escalado y la codificación (Código~\ref{lst:agrupador}), de modo que en cada fold todas las transformaciones se ajustan solo con los 4/5 de entrenamiento y se aplican al 1/5 de validación. El conjunto de prueba no participa. Como verificación, el \texttt{Pipeline} con los hiperparámetros del Experimento 1 reproduce exactamente las mismas predicciones (\texttt{True} en los tres modelos), confirmando que la preparación es equivalente.
+
+\begin{lstlisting}[caption={Clase AgrupadorTopN y función crear\_pipeline sin fuga de información.}, label={lst:agrupador}]
+class AgrupadorTopN(BaseEstimator, TransformerMixin):
+    """Conserva las n categorías más frecuentes de cada columna y agrupa el resto en 'OTROS'.
+    El top-n se aprende en fit, es decir, solo con los datos de entrenamiento de cada fold."""
+
+    def __init__(self, columnas=None, n=20, etiqueta='OTROS'):
+        self.columnas = columnas
+        self.n = n
+        self.etiqueta = etiqueta
+
+    def fit(self, X, y=None):
+        cols = self.columnas if self.columnas is not None else ['country', 'agent']
+        self.top_ = {c: set(X[c].value_counts().head(self.n).index) for c in cols}
+        return self
+
+    def transform(self, X):
+        X = X.copy()
+        for c, keep in self.top_.items():
+            X[c] = X[c].where(X[c].isin(keep), self.etiqueta)
+        return X
+
+
+def crear_pipeline(clf):
+    """Misma preparación del Experimento 1, pero ajustada dentro de cada fold."""
+    prep = ColumnTransformer([
+        ('num', StandardScaler(), NUM),
+        ('cat', OneHotEncoder(handle_unknown='ignore', min_frequency=20), CAT)])
+    return Pipeline([('agrupar', AgrupadorTopN(columnas=['country', 'agent'], n=20)),
+                     ('prep', prep),
+                     ('clf', clf)])
+\end{lstlisting}
+
+\subsubsection{Configuración de Validación Cruzada y Grillas de Hiperparámetros}
+
+Se usa \texttt{StratifiedKFold} con 5 folds (\texttt{shuffle=True, random\_state=42}; Código~\ref{lst:cv_grid}), que mantiene en cada fold la proporción de 37\% de cancelaciones. Se eligen 5 folds por ser el estándar trabajado en el curso y ofrecer un buen equilibrio entre estabilidad y costo computacional sobre 94.848 registros: cada fold de validación reúne unos 19.000 casos (varianza muy baja), mientras que subir a 10 folds duplicaría el tiempo de entrenamiento de Random Forest con una mejora mínima en la estimación. La validación se aplica solo sobre entrenamiento.
+
+La métrica de optimización es \textbf{F1-Score}. Las metas de la Sección~\ref{subsec:criterios} exigen a la vez Recall y Precision: el Accuracy premiaría predecir siempre ``no cancela'' (62,74\%) y el Recall por sí solo llevaría a marcar todas las reservas como cancelación; F1 cae si cualquiera de las dos es baja. Con \texttt{refit=True}, \texttt{GridSearchCV} reentrena la mejor combinación con todo el conjunto de entrenamiento al terminar.
+
+\begin{lstlisting}[caption={Definición de StratifiedKFold(5) y GridSearchCV únicamente sobre entrenamiento.}, label={lst:cv_grid}]
+from sklearn.model_selection import StratifiedKFold, GridSearchCV
+
+cv5 = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
+
+def ejecutar_grid(nombre, clf, grilla, n_jobs=-1):
+    gs = GridSearchCV(
+        crear_pipeline(clf), grilla,
+        scoring='f1', cv=cv5,
+        refit=True, n_jobs=n_jobs,
+        return_train_score=True
+    )
+    gs.fit(X_tr_raw, y_tr)  # SOLO conjunto de entrenamiento
+    return gs
+\end{lstlisting}
+
+Cada algoritmo tiene al menos un hiperparámetro con cinco o más valores candidatos (Tabla~\ref{tab:grillas}). En Random Forest se fijan \texttt{n\_estimators=200} (cantidad desde la cual la varianza del ensamble se estabiliza) y \texttt{min\_samples\_leaf=2}, como en el Experimento 1, para preservar la comparabilidad y un tiempo de cómputo acotado; además, su búsqueda de \texttt{max\_depth} parte en 10 porque con 96 columnas árboles menos profundos subajustan en el ensamble.
+
+\begin{table}[H]
+  \centering
+  \caption{Grillas de hiperparámetros evaluadas con GridSearchCV (5 folds).}
+  \label{tab:grillas}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{lllp{6.4cm}}
+    \toprule
+    \textbf{Modelo} & \textbf{Hiperparámetro} & \textbf{Valores candidatos} & \textbf{Justificación} \\
+    \midrule
+    Regresión Logística & \texttt{C} & \texttt{[0.001, 0.01, 0.1, 1, 10, 100]} (6) & Inverso de la regularización L2 en escala logarítmica en torno al defecto (1). \\
+                        & \texttt{class\_weight} & \texttt{[None, 'balanced']} (2) & Prueba si compensar el desbalance 63/37 mejora el F1. \\
+    \midrule
+    Árbol de Decisión   & \texttt{max\_depth} & \texttt{[4, 8, 12, 16, 20, 25, None]} (7) & Controla la complejidad (en Exp.~1 era 8; se amplía hasta sin límite). \\
+                        & \texttt{min\_samples\_leaf} & \texttt{[5, 10, 25, 50, 100]} (5) & Evita hojas con muy pocos registros. \\
+                        & \texttt{class\_weight} & \texttt{[None, 'balanced']} (2) & Evalúa el efecto del balanceo sobre divisiones de Gini. \\
+    \midrule
+    Random Forest       & \texttt{max\_depth} & \texttt{[10, 15, 20, 30, None]} (5) & Profundidad de cada árbol; el Exp.~1 usaba sin límite. \\
+                        & \texttt{class\_weight} & \texttt{[None, 'balanced']} (2) & Prueba si ponderar más las cancelaciones mejora Recall y F1. \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+\subsubsection{Mejores Combinaciones, Validación Cruzada y Curvas de Validación}
+
+La Tabla~\ref{tab:cv_resultados} resume las mejores combinaciones en 5 folds y la Figura~\ref{fig:curvas_validacion} muestra las curvas de validación:
+\begin{itemize}
+  \item \textbf{Regresión Logística:} todas las combinaciones con \texttt{balanced} quedan entre 0,7630 y 0,7638. Cambiar \texttt{C} no mejora el modelo porque su limitación viene de su forma lineal; tampoco sobreajusta (brecha Train-CV de 0,0004).
+  \item \textbf{Árbol de Decisión:} la profundidad óptima sube de 8 a 20 (\texttt{min\_samples\_leaf=5}). Las cinco mejores combinaciones están entre 0,8107 y 0,8118, dentro de una desviación estándar. Aparece una brecha de 0,0587 entre entrenamiento y CV: el árbol profundo empieza a sobreajustar.
+  \item \textbf{Random Forest:} gana la combinación con \texttt{balanced} y sin límite de profundidad (\textbf{0,8438 $\pm$ 0,0027}); con \texttt{max\_depth=30} el resultado es casi igual (0,8434). La mejora frente a la configuración del Experimento 1 (0,8373 en CV) viene sobre todo de activar \texttt{balanced}.
+\end{itemize}
+
+\begin{table}[H]
+  \centering
+  \footnotesize
+  \caption{Mejores combinaciones y puntaje F1 promedio en validación cruzada (5 folds).}
+  \label{tab:cv_resultados}
+  \begin{tabular}{lp{4.8cm}cccc}
+    \toprule
+    \textbf{Modelo} & \textbf{Mejores hiperparámetros} & \textbf{F1 CV} & \textbf{Desv. CV} & \textbf{F1 Train (CV)} & \textbf{Brecha} \\
+    \midrule
+    Regresión Logística & \texttt{C=0.01}, \texttt{balanced} & 0,7638 & 0,0016 & 0,7642 & 0,0004 \\
+    Árbol de Decisión & \texttt{max\_depth=20}, \texttt{msl=5}, \texttt{None} & 0,8118 & 0,0043 & 0,8705 & 0,0587 \\
+    \textbf{Random Forest} & \texttt{max\_depth=None}, \texttt{balanced} & \textbf{0,8438} & \textbf{0,0027} & \textbf{0,9317} & \textbf{0,0879} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.98\textwidth]{curvas_validacion.png}
+  \caption{Curvas de validación (F1 en entrenamiento vs. CV 5 folds) de los tres modelos.}
+  \label{fig:curvas_validacion}
+\end{figure}
+
+En las curvas de validación (Figura~\ref{fig:curvas_validacion}), la línea de entrenamiento sigue subiendo al aumentar la profundidad, mientras que la de validación cruzada se aplana. Esa separación creciente es la señal de sobreajuste en el árbol; en Random Forest el puntaje CV no cae gracias al promedio de los 200 árboles.
+
+\subsubsection{Evaluación en Prueba, Matrices de Confusión y Curvas ROC-AUC}
+
+La Tabla~\ref{tab:metricas_exp2} y la Figura~\ref{fig:matrices_exp2} presentan el desempeño en el conjunto de prueba ($n = 23{.}712$). Los tres modelos optimizados cumplen las metas de Recall ($\ge 0{,}75$) y Precision ($\ge 0{,}70$). El F1 en prueba queda muy cerca del F1 de validación cruzada (0,7684 frente a 0,7638; 0,8149 frente a 0,8118; 0,8488 frente a 0,8438), por lo que la validación cruzada estimó bien el desempeño y no hay señales de fuga.
+
+\begin{table}[H]
+  \centering
+  \footnotesize
+  \caption{Métricas y matrices de confusión en prueba ($n = 23{.}712$) - Experimento 2.}
+  \label{tab:metricas_exp2}
+  \begin{tabular}{lccccccccc}
+    \toprule
+    \textbf{Modelo (Exp. 2)} & \textbf{Acc.} & \textbf{Prec.} & \textbf{Recall} & \textbf{F1} & \textbf{AUC} & \textbf{VN} & \textbf{FP} & \textbf{FN} & \textbf{VP} \\
+    \midrule
+    Regresión Logística & 0,8207 & 0,7407 & 0,7983 & 0,7684 & 0,9048 & 12.408 & 2.469 & 1.782 & 7.053 \\
+    Árbol de Decisión & 0,8608 & 0,8075 & 0,8224 & 0,8149 & 0,9218 & 13.145 & 1.732 & 1.569 & 7.266 \\
+    \textbf{Random Forest} & \textbf{0,8849} & \textbf{0,8315} & \textbf{0,8668} & \textbf{0,8488} & \textbf{0,9584} & \textbf{13.325} & \textbf{1.552} & \textbf{1.177} & \textbf{7.658} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.98\textwidth]{matrices_exp2.png}
+  \caption{Matrices de confusión de los tres modelos del Experimento 2 en prueba.}
+  \label{fig:matrices_exp2}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.78\textwidth]{roc_exp2.png}
+  \caption{Curvas ROC y AUC en prueba (Experimento 2), con la línea aleatoria y el umbral 0,50.}
+  \label{fig:roc_exp2}
+\end{figure}
+
+La curva ROC (Figura~\ref{fig:roc_exp2}) muestra, para todos los umbrales posibles, la proporción de cancelaciones detectadas (eje vertical, Recall) frente a la proporción de reservas no canceladas marcadas por error (eje horizontal, $\text{FPR} = 1 - \text{Specificity}$). Se construyó con las probabilidades continuas de \texttt{predict\_proba}; la diagonal representa un clasificador al azar ($\text{AUC} = 0{,}5000$).
+
+El AUC es la probabilidad de que el modelo asigne mayor riesgo a una reserva que se cancela que a una que no, tomadas al azar. \textbf{Random Forest} alcanza \textbf{0,9584} (ordena bien casi 96 de cada 100 pares), por encima del \textbf{Árbol de Decisión} (0,9218) y de la \textbf{Regresión Logística} (0,9048), y su curva queda sobre las otras en casi todo el recorrido: para cualquier nivel de falsas alarmas que el hotel acepte, detecta más cancelaciones. La curva del Árbol se ve escalonada porque genera tantas probabilidades distintas como hojas tiene, mientras que los 200 árboles de Random Forest entregan una curva suave.
+
+El punto marcado en cada curva corresponde al umbral estándar 0,50 que usa \texttt{predict()}. En Random Forest su altura es el Recall de la tabla anterior (0,8668) y su posición horizontal es $1{.}552 / 14{.}877 = 0{,}1043$ ($\text{Specificity} = 0{,}8957$). A diferencia del AUC, la Precision, el Recall y el F1 dependen del umbral: por eso la Regresión Logística tiene un AUC alto (0,9048) pero un F1 menor (0,7684), ya que con umbral 0,50 genera 2.469 falsas alarmas. El orden de los modelos es el mismo con AUC y con F1.
+
+\subsubsection{Comparación entre Experimentos, Generalización y División Agrupada de Duplicados}
+\label{subsec:generalizacion}
+
+Las Tablas~\ref{tab:comp_exp1_exp2} y~\ref{tab:comp_hiper} junto con la Figura~\ref{fig:comparacion_exp1_exp2} contrastan ambos experimentos sobre el mismo conjunto de prueba:
+\begin{itemize}
+  \item \textbf{Mejoras:} el Árbol es el que más gana (F1 $+0{,}0390$, Recall $+0{,}0798$), porque la profundidad 8 del Experimento 1 era demasiado restrictiva para capturar las interacciones entre variables. En Random Forest, F1 sube $+0{,}0061$ y Recall sube $+0{,}0577$.
+  \item \textbf{Resultados similares:} la Regresión Logística casi no varía (F1 $+0{,}0005$, AUC $-0{,}0013$); más o menos regularización no le agrega capacidad a un modelo lineal.
+  \item \textbf{Retrocesos:} en Random Forest la Precision baja 4,78 puntos y el Accuracy 0,26 puntos. No es un error de la optimización: \texttt{class\_weight='balanced'} da más peso a las cancelaciones y cambia Precision por Recall, que sube 5,77 puntos. Como se optimizó F1, \texttt{GridSearchCV} no garantiza mejorar todas las métricas a la vez.
+\end{itemize}
+
+\begin{table}[H]
+  \centering
+  \footnotesize
+  \caption{Métricas en el mismo conjunto de prueba ($n = 23{.}712$): Experimento 1 recalculado sin \texttt{booking\_changes} vs. Experimento 2 (GridSearchCV).}
+  \label{tab:comp_exp1_exp2}
+  \begin{tabular}{llccccc}
+    \toprule
+    \textbf{Modelo} & \textbf{Experimento} & \textbf{Accuracy} & \textbf{Precision} & \textbf{Recall} & \textbf{F1-Score} & \textbf{ROC-AUC} \\
+    \midrule
+    Regresión Logística & 1 (manual) & 0,8194 & 0,7369 & 0,8016 & 0,7679 & 0,9061 \\
+                        & 2 (GridSearchCV) & 0,8207 & 0,7407 & 0,7983 & 0,7684 & 0,9048 \\
+    \midrule
+    Árbol de Decisión   & 1 (manual) & 0,8401 & 0,8122 & 0,7426 & 0,7759 & 0,9119 \\
+                        & 2 (GridSearchCV) & 0,8608 & 0,8075 & 0,8224 & 0,8149 & 0,9218 \\
+    \midrule
+    Random Forest       & 1 (manual) & 0,8875 & 0,8793 & 0,8091 & 0,8427 & 0,9581 \\
+                        & \textbf{2 (GridSearchCV)} & \textbf{0,8849} & \textbf{0,8315} & \textbf{0,8668} & \textbf{0,8488} & \textbf{0,9584} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \footnotesize
+  \caption{Hiperparámetros manuales frente a optimizados y efecto en prueba.}
+  \label{tab:comp_hiper}
+  \begin{tabular}{lllp{5.5cm}}
+    \toprule
+    \textbf{Modelo} & \textbf{Exp. 1 (manual)} & \textbf{Exp. 2 (GridSearchCV)} & \textbf{Efecto en prueba} \\
+    \midrule
+    Reg. Logística & \texttt{C=1}, \texttt{balanced} & \texttt{C=0,01}, \texttt{balanced} & Prácticamente igual: F1 $+0{,}0005$; AUC $-0{,}0013$. \\
+    Árbol Decisión & \texttt{depth=8}, \texttt{msl=50} & \texttt{depth=20}, \texttt{msl=5} & Mejora clara: F1 $+0{,}0390$; Recall $+0{,}0798$. \\
+    Random Forest  & \texttt{depth=None}, \texttt{None} & Igual + \texttt{balanced} & F1 $+0{,}0061$; Recall $+0{,}0577$; Precision $-0{,}0478$. \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.98\textwidth]{comparacion_metricas_exp1_exp2.png}
+  \caption{Comparación visual de Accuracy, Precision, Recall y F1 en prueba: Exp.~1 vs. Exp.~2.}
+  \label{fig:comparacion_exp1_exp2}
+\end{figure}
+
+La Tabla~\ref{tab:generalizacion} resume la generalización entre entrenamiento, validación cruzada y prueba, junto con una \textbf{división 80/20 agrupada por perfil exacto de predictores (\texttt{NUM + CAT})} para comprobar el efecto real de las reservas idénticas. Quitar únicamente las filas marcadas como duplicadas en prueba no garantiza aislamiento, porque con \texttt{keep='first'} la primera copia podía quedar en prueba mientras sus repeticiones permanecían en entrenamiento. Al asignar un identificador de grupo a cada perfil único (\texttt{84.105} grupos) y enviar todas las reservas idénticas al mismo conjunto desde la división (\texttt{94.489} en entrenamiento con 37,25\% de cancelación; \textbf{24.071 en prueba} con 37,29\%, \textbf{0 copias compartidas} verificadas con \texttt{assert}; Código~\ref{lst:split_agrupado}), se evita cualquier coincidencia exacta entre entrenamiento y prueba.
+
+\begin{lstlisting}[caption={División 80/20 agrupada manteniendo todas las reservas idénticas en el mismo conjunto.}, label={lst:split_agrupado}]
+grp_id = df_clean.groupby(NUM + CAT, sort=False).ngroup()
+grp_y = df_clean.groupby(grp_id)['is_canceled'].mean().round().astype(int)
+
+g_tr, g_te = train_test_split(grp_y.index, test_size=0.20, random_state=42, stratify=grp_y)
+mask_tr = grp_id.isin(set(g_tr))
+mask_te = grp_id.isin(set(g_te))
+assert len(set(grp_id[mask_tr]).intersection(set(grp_id[mask_te]))) == 0
+\end{lstlisting}
+
+En los tres modelos el F1 de CV y el de prueba aleatoria difieren en menos de 0,005 (sin señales de fuga). Al impedir desde la división que copias idénticas crucen entre entrenamiento y prueba, la Regresión Logística prácticamente no varía (\textbf{F1 = 0,7684}, AUC = 0,9054), el Árbol del Exp.~2 baja a \textbf{0,7894} (AUC = 0,9046) y \textbf{Random Forest del Exp.~2} baja solo 2,63 puntos de F1 (de 0,8488 a \textbf{0,8225}) y 1,21 de AUC (de 0,9584 a \textbf{0,9463}), manteniendo \textbf{Recall = 0,8291} y \textbf{Precision = 0,8160}: sigue superando al Experimento 1 agrupado (0,8142) y cumpliendo las tres metas de negocio.
+
+\begin{table}[H]
+  \centering
+  \caption{Generalización (entrenamiento, CV y prueba) y división agrupada sin copias compartidas ($n_{\text{test}} = 24{.}071$).}
+  \label{tab:generalizacion}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{lcccccc}
+    \toprule
+    \textbf{Modelo (Exp. 2)} & \textbf{F1 Train} & \textbf{F1 CV} & \textbf{F1 Test} & \textbf{F1 agrup. (E1)} & \textbf{F1 agrup. (E2)} & \textbf{AUC agrup. (E2)} \\
+    \midrule
+    Regresión Logística & 0,7639 & 0,7638 & 0,7684 & 0,7671 & 0,7684 & 0,9054 \\
+    Árbol de Decisión & 0,8712 & 0,8118 & 0,8149 & 0,7777 & 0,7894 & 0,9046 \\
+    \textbf{Random Forest} & \textbf{0,9323} & \textbf{0,8438} & \textbf{0,8488} & \textbf{0,8142} & \textbf{0,8225} & \textbf{0,9463} \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+\subsubsection{Costo Estimado de los Errores: Sensibilidad en 12 Escenarios (Exp. 1 vs. Exp. 2)}
+\label{subsec:costos_exp2}
+
+En el escenario base (sin reventa, $C_{\text{FP}} = 250$ €, $C_{\text{FN}} = 353{,}02$ €), los tres modelos bajan su costo estimado frente al Experimento 1: Regresión Logística pasa de 1.251.096 € a 1.246.333 €, Árbol de Decisión de 1.182.020 € a 986.890 €, y Random Forest de 840.796 € a \textbf{803.506 €}.
+
+Sin embargo, el Random Forest del Experimento 2 comete \textbf{510 falsos negativos menos} (1.177 frente a 1.687), pero \textbf{571 falsos positivos más} (1.552 frente a 981). Si conviene o no económicamente depende de los supuestos de costo (proporción $571 / 510 = 1{,}12$), por lo que el Código~\ref{lst:sens_exp2} y la Tabla~\ref{tab:sensibilidad_exp2} comparan los mismos 12 escenarios de la Sección~\ref{subsec:costos_exp1}.
+
+\begin{lstlisting}[caption={Sensibilidad de costos en 12 escenarios: Random Forest Exp. 1 vs. Exp. 2.}, label={lst:sens_exp2}]
+# Sensibilidad de costos en 12 escenarios: RF Exp. 1 vs. RF Exp. 2
+filas = []
+for reventa in [0.0, 0.25, 0.50, 0.75]:
+    for c_fp in [150, 250, 350]:
+        c1 = costo_errores(y_te, preds_exp1['Random Forest'], c_fp, reventa)
+        c2 = costo_errores(y_te, preds2['Random Forest'], c_fp, reventa)
+        filas.append({'Reventa (%)': int(reventa * 100), 'C_FP (€)': c_fp,
+                      'RF Exp. 1 (€)': c1, 'RF Exp. 2 (€)': c2,
+                      'Más barato': 'Exp. 2' if c2 < c1 else 'Exp. 1'})
+sens_rf = pd.DataFrame(filas)
+display(sens_rf.round(0))
+print(sens_rf['Más barato'].value_counts())
+\end{lstlisting}
+
+\begin{table}[H]
+  \centering
+  \footnotesize
+  \caption{Sensibilidad de costos estimados en 12 escenarios: Random Forest Exp.~1 frente a Exp.~2.}
+  \label{tab:sensibilidad_exp2}
+  \begin{tabular}{rrrrrl}
+    \toprule
+    \textbf{Reventa (\%)} & \textbf{$C_{\text{FP}}$ (€)} & \textbf{$C_{\text{FN}}$ (€)} & \textbf{RF Exp. 1 (€)} & \textbf{RF Exp. 2 (€)} & \textbf{Más barato} \\
+    \midrule
+    0\% & 150 & 353,0 & 742.696 & \textbf{648.306} & \textbf{Exp. 2} \\
+    0\% & 250 & 353,0 & 840.796 & \textbf{803.506} & \textbf{Exp. 2} (base) \\
+    0\% & 350 & 353,0 & \textbf{938.896} & 958.706 & Exp. 1 \\
+    25\% & 150 & 264,8 & 593.810 & \textbf{544.429} & \textbf{Exp. 2} \\
+    25\% & 250 & 264,8 & \textbf{691.910} & 699.629 & Exp. 1 \\
+    25\% & 350 & 264,8 & \textbf{790.010} & 854.829 & Exp. 1 \\
+    50\% & 150 & 176,5 & 444.923 & \textbf{440.553} & \textbf{Exp. 2} \\
+    50\% & 250 & 176,5 & \textbf{543.023} & 595.753 & Exp. 1 \\
+    50\% & 350 & 176,5 & \textbf{641.123} & 750.953 & Exp. 1 \\
+    75\% & 150 & 88,3 & \textbf{296.037} & 336.676 & Exp. 1 \\
+    75\% & 250 & 88,3 & \textbf{394.137} & 491.876 & Exp. 1 \\
+    75\% & 350 & 88,3 & \textbf{492.237} & 647.076 & Exp. 1 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+En el escenario base (sin reventa, FP = 250 €) el costo estimado baja de 840.796 € a 803.506 €. Sin embargo, \textbf{el Experimento 2 es más barato solo en 4 de los 12 escenarios}, cuando el hotel revende poco y reubicar a un huésped es relativamente barato ($C_{\text{FN}} > 1{,}12 \cdot C_{\text{FP}}$). Si el hotel logra revender gran parte de las habitaciones canceladas, la configuración del Experimento 1 sale más barata. Optimizar F1 no equivale a minimizar el costo en todos los escenarios; con costos reales del hotel se podría calibrar el umbral de decisión en operación.
+
+\subsubsection{Selección del Modelo Final}
+
+Se selecciona el \textbf{Random Forest del Experimento 2}, configurado con \texttt{n\_estimators=200}, \texttt{min\_samples\_leaf=2}, \texttt{max\_depth=None} y \texttt{class\_weight='balanced'}. Se mantiene la familia elegida en el Parcial 2, pero con una configuración mejor ajustada al problema:
+\begin{enumerate}
+  \item Tiene el mejor desempeño en validación cruzada (F1 = 0,8438 $\pm$ 0,0027), en prueba aleatoria (F1 = 0,8488; ROC-AUC = 0,9584) y en división agrupada sin copias compartidas (F1 = 0,8225; AUC = 0,9463).
+  \item Cumple las tres metas de la Sección~\ref{subsec:criterios} con holgura: Recall 0,8668, Precision 0,8315 y ROC-AUC 0,9584.
+  \item Prioriza el error más costoso para el hotel: detecta casi 9 de cada 10 cancelaciones (antes 8 de cada 10), a cambio de más falsas alarmas. En el escenario base registra 803.506 €, con ventaja económica frente a RF Exp.~1 condicionada a baja reventa (4 de 12 escenarios).
+  \item La validación cruzada y la prueba coinciden, por lo que la estimación es confiable.
+\end{enumerate}
+
+Sus limitaciones son la menor interpretabilidad frente al Árbol o la Regresión Logística, la brecha entre entrenamiento y validación (0,0885 en entrenamiento completo; 0,0879 promedio en folds), una caída moderada al aislar copias repetidas en división agrupada (F1 = 0,8225) y un costo que solo mejora frente al Exp.~1 cuando la reventa es baja.
+
+%---------------------------------------------------------------------
+\subsection{Aprendizaje No Supervisado: Clustering (K-Means)}
+\label{subsec:clustering}
+
+El objetivo de esta parte no es predecir la cancelación, sino descubrir grupos de reservas con características parecidas que el hotel pueda gestionar de forma distinta.
+
+\subsubsection{Preparación del Dataset y Selección de Variables}
+
+Se crea una copia independiente del dataset preparado en la Fase 3 (118.560 registros), antes de la división entrenamiento/prueba, y se elimina la variable objetivo \texttt{is\_canceled} (Código~\ref{lst:clu_copy}). Esta se guarda aparte (\texttt{y\_ref}) y se usa solo al final para describir los grupos, sin participar en su formación. Como el clustering es no supervisado, no se divide en entrenamiento y prueba.
+
+\begin{lstlisting}[caption={Copia independiente del dataset limpio y retiro de is\_canceled.}, label={lst:clu_copy}]
+from sklearn.cluster import KMeans
+from sklearn.metrics import silhouette_score, calinski_harabasz_score
+from sklearn.decomposition import PCA
+
+df_clu = df_clean.copy()
+y_ref = df_clu.pop('is_canceled')      # se aparta: solo se usa DESPUÉS para describir
+
+VARS_CLU = ['lead_time', 'total_noches', 'total_huespedes',
+            'adr_por_persona', 'total_of_special_requests']
+VARS_LOG = ['lead_time', 'total_noches', 'total_huespedes']
+
+print(df_clu.shape)
+df_clu[VARS_CLU].describe().T
+\end{lstlisting}
+
+Se usan \textbf{cinco variables numéricas} que describen cómo reserva el cliente: anticipación (\texttt{lead\_time}), duración (\texttt{total\_noches}), tamaño del grupo (\texttt{total\_huespedes}), tarifa por persona (\texttt{adr\_por\_persona}) y solicitudes especiales (\texttt{total\_of\_special\_requests}). Se excluyen:
+\begin{itemize}
+  \item \textbf{Las variables binarias (\texttt{es\_familia}, \texttt{is\_repeated\_guest}, \texttt{tiene\_convenio}, estacionamiento):} con distancia euclidiana, una columna 0/1 desbalanceada estandarizada produce saltos tan grandes que \texttt{K-Means} termina formando grupos dominados por una sola variable binaria en vez de agrupar por comportamiento.
+  \item \textbf{Las categóricas (país, agente, segmento, depósito):} codificarlas en One-Hot multiplicaría las columnas binarias y empeoraría el cálculo de distancias (maldición de la dimensionalidad).
+  \item \textbf{Las demás variables numéricas (calendario, historiales casi en cero y \texttt{adr} bruto):} incluir año, semana o componentes mensuales (\texttt{mes\_sin}/\texttt{mes\_cos}) agruparía reservas por fecha o temporada en lugar de perfil de comportamiento; \texttt{previous\_cancellations}, \texttt{previous\_bookings\_not\_canceled} y \texttt{days\_in\_waiting\_list} valen cero en más del 94\% de los casos y distorsionan la distancia euclidiana; y \texttt{adr} total se reemplaza por \texttt{adr\_por\_persona} para no confundir grupos numerosos con tarifas unitarias altas.
+\end{itemize}
+Las variables excluidas se usan únicamente después para describir los grupos formados.
+
+\subsubsection{Transformaciones (\texttt{log1p} y \texttt{StandardScaler})}
+
+\texttt{K-Means} calcula distancias euclidianas, por lo que es sensible a la escala y a los valores extremos. Se aplica \texttt{log1p} (enseñada en clases para colas largas con ceros) a \texttt{lead\_time}, \texttt{total\_noches} y \texttt{total\_huespedes} para comprimir sus colas derechas (Figura~\ref{fig:histogramas}), y luego \texttt{StandardScaler} a las cinco variables para dejarlas con media 0 y desviación 1 (Código~\ref{lst:clu_scale}).
+
+\begin{lstlisting}[caption={Transformación log1p sobre variables asimétricas y estandarización con StandardScaler.}, label={lst:clu_scale}]
+X_clu = df_clu[VARS_CLU].astype(float).copy()
+for c in VARS_LOG:
+    X_clu[c] = np.log1p(X_clu[c])
+
+scaler_clu = StandardScaler()
+Z = scaler_clu.fit_transform(X_clu)
+pd.DataFrame(Z, columns=VARS_CLU).describe().round(2)
+\end{lstlisting}
+
+\subsubsection{Algoritmo y Elección de \texorpdfstring{$k = 4$}{k = 4} (Validación Interna)}
+
+Se eligió \texttt{K-Means}, que asigna cada reserva al centroide más cercano y minimiza la suma de distancias al cuadrado dentro de cada grupo (SSE). Se descartaron el \textbf{Clustering Jerárquico}, porque el cálculo de distancias entre todos los pares de las 118.560 reservas resulta computacionalmente muy costoso, y \textbf{DBSCAN}, muy sensible al radio \texttt{eps} cuando hay densidades distintas y miles de filas idénticas.
+
+Se probaron valores de $k = 1$ a $10$ usando exclusivamente \textbf{métricas de validación interna} (SSE/Codo y Calinski-Harabasz sobre los 118.560 registros completos, y el Índice de Silhouette estimado con una muestra aleatoria fija de \textbf{10.000 reservas} mediante \texttt{sample\_size=10000, random\_state=42} por eficiencia computacional; Tabla~\ref{tab:kmeans_k} y Figura~\ref{fig:codo_silhouette}). No se emplean métricas de validación externa como el Índice de Rand Ajustado (ARI), porque en un problema no supervisado no existen etiquetas verdaderas de clusters y contrastar los grupos contra \texttt{is\_canceled} durante la selección desvirtuaría el objetivo no supervisado.
+
+\begin{table}[H]
+  \centering
+  \small
+  \caption{Evaluación interna de K-Means para $k = 1$ a $10$ (SSE y Calinski-Harabasz en 118.560 registros; Silhouette en muestra de 10.000).}
+  \label{tab:kmeans_k}
+  \begin{tabular}{crrrr}
+    \toprule
+    \textbf{$k$} & \textbf{SSE (Inercia)} & \textbf{Silhouette} & \textbf{Calinski-Harabasz} & \textbf{Grupo más pequeño} \\
+    \midrule
+    1 & 592.800 & - & - & - \\
+    2 & 459.420 & 0,282 & 34.420 & 28,9\% \\
+    3 & 386.066 & 0,218 & 31.743 & 23,9\% \\
+    \textbf{4} & \textbf{323.114} & \textbf{0,247} & \textbf{32.984} & \textbf{14,0\%} \\
+    5 & 289.065 & 0,217 & 31.143 & 11,8\% \\
+    6 & 267.563 & 0,238 & 28.822 & 8,0\% \\
+    7 & 248.581 & 0,239 & 27.361 & 7,6\% \\
+    8 & 233.407 & 0,218 & 26.078 & 7,6\% \\
+    9 & 219.855 & 0,221 & 25.138 & 5,4\% \\
+    10 & 209.980 & 0,231 & 24.015 & 4,2\% \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{codo_silhouette.png}
+  \caption{Método del codo (SSE) y coeficiente de Silhouette para $k = 1$ a $10$.}
+  \label{fig:codo_silhouette}
+\end{figure}
+
+$k = 2$ tiene el Silhouette más alto (0,282), pero solo separa reservas largas y anticipadas de reservas cortas, lo que es demasiado general para definir acciones comerciales. \textbf{$k = 4$} es un máximo local de Silhouette (0,247, mayor que $k = 3$ y $k = 5$) y de Calinski-Harabasz (32.984,15), y desde ahí la curva del codo se aplana. Además, todos los grupos superan el 13,95\% de las reservas. Se configura \texttt{KMeans(n\_clusters=4, n\_init=10, random\_state=42)}: \texttt{n\_init=10} repite diez veces la inicialización aleatoria de centroides y conserva la mejor para reducir el riesgo de mínimos locales, y \texttt{random\_state=42} asegura reproducibilidad.
+
+\subsubsection{Evaluación Interna, Perfiles de los Grupos y Visualizaciones}
+
+El Silhouette global estimado sobre la muestra aleatoria de \textbf{10.000 reservas} es \textbf{0,2465} y el índice Calinski-Harabasz sobre la base completa alcanza \textbf{32.984,15}: los grupos tienen una separación moderada, útil para segmentar, pero no son tipos de clientes completamente separados entre sí (Tablas~\ref{tab:tamanos_clu} y~\ref{tab:perfiles_clu}).
+
+\begin{table}[H]
+  \centering
+  \small
+  \caption{Tamaño total de cada grupo ($k = 4$) y Silhouette medio estimado (muestra de 10.000 reservas).}
+  \label{tab:tamanos_clu}
+  \begin{tabular}{lrrr}
+    \toprule
+    \textbf{Grupo} & \textbf{Reservas} & \textbf{\%} & \textbf{Silhouette} \\
+    \midrule
+    0 - Anticipadas sin compromiso & 45.574 & 38,44\% & 0,3436 \\
+    1 - Última hora & 20.025 & 16,89\% & 0,2072 \\
+    2 - Viajero individual de tarifa alta & 16.543 & 13,95\% & 0,2269 \\
+    3 - Vacacional planificada con solicitudes & 36.418 & 30,72\% & 0,1534 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \caption{Perfil estadístico de cada grupo (medianas en variables continuas; promedio en solicitudes especiales y porcentajes contextuales).}
+  \label{tab:perfiles_clu}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{crrrrrrrrrrr}
+    \toprule
+    \textbf{Grupo} & \textbf{Lead (d)} & \textbf{Noches} & \textbf{Huésp.} & \textbf{ADR/pers.} & \textbf{Solic. (prom.)} & \textbf{Non Ref.} & \textbf{Familias} & \textbf{Repetid.} & \textbf{Resort} & \textbf{Cancel.*} & \textbf{\% Canc. tot.*} \\
+    \midrule
+    0 & 121 & 3 & 2 & 43,28 € & 0,001 & 25,6\% & 7,2\% & 0,8\% & 30,8\% & 57,7\% & 59,55\% \\
+    1 & 3 & 1 & 2 & 45,00 € & 0,480 & 1,0\% & 5,5\% & 10,5\% & 49,2\% & 14,1\% & 6,38\% \\
+    2 & 41 & 2 & 1 & 95,50 € & 0,315 & 16,2\% & 0,1\% & 4,2\% & 18,1\% & 37,2\% & 13,93\% \\
+    3 & 87 & 4 & 2 & 49,50 € & 1,454 & 0,0\% & 13,5\% & 0,9\% & 35,1\% & 24,4\% & 20,14\% \\
+    \bottomrule
+  \end{tabular}}
+  \\[0.15cm]
+  \scriptsize *La cancelación se cruzó después de formar los grupos, solo para describirlos (no participó en el entrenamiento).
+\end{table}
+
+La proyección PCA 2D (Figura~\ref{fig:clusters_pca}) explica el \textbf{56,0\%} de la varianza (33,3\% el primer componente y 22,8\% el segundo) y se usa solo para graficar sobre una muestra aleatoria de 8.000 registros que evita la saturación visual de los 118.560 puntos, mientras que \texttt{K-Means}, los centroides y todas las métricas se calcularon sobre las cinco variables estandarizadas completas. En dos dimensiones los grupos se ven parcialmente superpuestos, lo que es coherente con un Silhouette moderado. El mapa de calor de centroides (Figura~\ref{fig:centroides}) muestra qué variables definen cada grupo: el 0 destaca por alta anticipación y cero solicitudes, el 1 por anticipación y estadía mínimas, el 2 por un solo huésped con tarifa alta y el 3 por muchas solicitudes y estadías más largas. La Figura~\ref{fig:cancelacion_cluster} presenta el cruce descriptivo posterior con la tasa de cancelación.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.72\textwidth]{clusters_pca.png}
+  \caption{Proyección PCA 2D de los cuatro clusters (muestra de 8.000 reservas).}
+  \label{fig:clusters_pca}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.78\textwidth]{centroides.png}
+  \caption{Mapa de calor de los centroides estandarizados por cluster ($k = 4$).}
+  \label{fig:centroides}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.76\textwidth]{cancelacion_cluster.png}
+  \caption{Tasa de cancelación por cluster (cruce descriptivo posterior frente a la media global).}
+  \label{fig:cancelacion_cluster}
+\end{figure}
+
+\subsubsection{Interpretación para el Negocio y Limitaciones}
+
+\begin{itemize}
+  \item \textbf{Grupo 0 - Anticipadas sin compromiso (38,44\%):} reservas hechas con unos cuatro meses de anticipación (mediana 121 días), sin solicitudes especiales (promedio 0,001), con fuerte presencia de \emph{Groups} (31,3\%), \emph{Offline TA/TO} (29,0\%) y \emph{Non Refund} (25,6\%). Tiene la cancelación más alta (\textbf{57,7\%}) y concentra el \textbf{59,55\% de todas las cancelaciones}. Es el foco principal para sobreventa controlada, recordatorios escalonados y depósitos parciales.
+  \item \textbf{Grupo 1 - Última hora (16,89\%):} reservas con 3 días de aviso y 1 noche, con más venta directa (24,1\%), corporativa (13,3\%) y repetidores (10,5\%). Cancela solo \textbf{14,1\%} (6,38\% del total): es la base estable de ocupación y no necesita restricciones.
+  \item \textbf{Grupo 2 - Viajero individual de tarifa alta (13,95\%):} 1 huésped con la tarifa por persona más alta (\textbf{95,50 €}, más del doble que los demás). Cancela 37,2\%, igual que el promedio, pero por su margen conviene retenerlo ofreciendo cambios de fecha en lugar de penalizaciones.
+  \item \textbf{Grupo 3 - Vacacional planificada con solicitudes (30,72\%):} estadías de 4 noches reservadas con unos tres meses de anticipación (87 días), sobre todo por \emph{Online TA} (74,6\%) y con más familias (13,5\%). Las solicitudes especiales (\textbf{1,454} en promedio) son una señal de compromiso: cancela \textbf{24,4\%}, menos de la mitad que el Grupo 0. Conviene facilitar que el cliente registre sus preferencias antes de viajar.
+\end{itemize}
+
+El clustering complementa al modelo supervisado: Random Forest estima qué reserva probablemente se cancelará, y el grupo indica qué tipo de acción tiene sentido para ese cliente.
+
+\noindent\textbf{Limitaciones del clustering:}
+\begin{itemize}
+  \item El Silhouette estimado (0,2465 en muestra de 10.000 registros) indica una separación moderada: son segmentos útiles, no tipos de cliente completamente separados.
+  \item \texttt{K-Means} supone grupos de forma aproximadamente esférica y obliga a elegir $k$ de antemano.
+  \item El 45,3\% del Grupo 0 son registros duplicados (bloques grupales cargados fila a fila), lo que aumenta su tamaño y cohesión aparente.
+  \item El resultado depende de las variables elegidas: incluir binarias o categóricas cambiaría por completo las distancias.
+  \item Es una foto del período 2015-2017; si cambia la demanda, hay que recalcular los grupos.
+\end{itemize}
+
+\newpage
+
+%=====================================================================
+\section{Fase 5 CRISP-DM: Evaluación Global del Caso Semestral}
+\label{sec:evaluacion}
+%=====================================================================
+
+\subsection{Contraste con los Criterios de Éxito}
+
+La Tabla~\ref{tab:criterios_final} contrasta los criterios fijados en la Sección~\ref{subsec:criterios} frente a Random Forest en ambos experimentos sobre el conjunto de prueba ($n = 23{.}712$). El modelo final cumple las tres metas con margen en la prueba aleatoria (Recall = 0,8668, Precision = 0,8315, ROC-AUC = 0,9584), y al aislar las reservas idénticas en la división agrupada sin copias compartidas ($n_{\text{test}} = 24{.}071$) mantiene F1 = 0,8225, Recall = 0,8291, Precision = 0,8160 y ROC-AUC = 0,9463. En el escenario base sin reventa registra un costo estimado de 803.506 € (ventaja condicionada a baja reventa: 4 de 12 escenarios frente a RF Exp.~1).
+
+\begin{table}[H]
+  \centering
+  \small
+  \caption{Contraste de resultados frente a los criterios de éxito definidos en la Fase 1 (Test $n = 23{.}712$).}
+  \label{tab:criterios_final}
+  \begin{tabular}{lccc}
+    \toprule
+    \textbf{Criterio (Sección~\ref{subsec:criterios})} & \textbf{RF Exp. 1} & \textbf{RF Exp. 2 (final)} & \textbf{¿Cumple Exp. 2?} \\
+    \midrule
+    Recall $\ge 0{,}75$ & 0,8091 & \textbf{0,8668} & Sí \\
+    Precision $\ge 0{,}70$ & 0,8793 & \textbf{0,8315} & Sí \\
+    ROC-AUC $\ge 0{,}85$ & 0,9581 & \textbf{0,9584} & Sí \\
+    F1-Score (Test) & 0,8427 & \textbf{0,8488} & Optimizado \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Integración de los Tres Parciales}
+
+\begin{itemize}
+  \item \textbf{Parcial 1 (comprensión del negocio y de los datos):} definió el problema como clasificación binaria al momento de crear la reserva, fijó metas asimétricas para los dos tipos de error e identificó los principales factores de cancelación (anticipación, intermediación, paradoja de \emph{Non Refund}, solicitudes especiales y fidelización). También detectó las variables con fuga de información.
+  \item \textbf{Parcial 2 (preparación y Experimento 1):} excluyó las cuatro variables con fuga, trató nulos y atípicos conservando el 99,30\% de los datos y comparó tres familias de modelos sobre la misma partición. Random Forest fue el mejor (F1 = 0,8427).
+  \item \textbf{Parcial 3 (Experimento 2 y clustering):} optimizó los tres modelos con validación cruzada dentro de un \texttt{Pipeline} sin fuga. Random Forest subió su F1 a 0,8488 y su Recall a 0,8668, con ROC-AUC de 0,9584. \texttt{K-Means} identificó cuatro perfiles de reserva, y uno de ellos (Grupo 0) concentra el 59,55\% de las cancelaciones.
+\end{itemize}
+
+En conjunto, el trabajo responde al objetivo planteado en la Sección~\ref{subsec:objetivos}: identifica y cuantifica los factores de cancelación y entrega un modelo que estima el riesgo de cada reserva. Con él, el hotel puede pasar de un margen de sobreventa fijo (e incluso arbitrario) a una gestión basada en el riesgo individual, y usar los segmentos para decidir qué acción aplicar.
+
+\subsection{Fortalezas}
+
+\begin{itemize}
+  \item Se evitó la fuga de información tanto en las variables (criterio temporal) como en la validación cruzada (transformaciones dentro del \texttt{Pipeline}).
+  \item Los tres modelos se compararon sobre la misma partición 80/20 estratificada, en dos experimentos y con métricas estrictamente acordes a cada tipo de modelo (clasificación binaria y validación interna en clustering).
+  \item El impacto económico se presentó con supuestos explícitos y un análisis de sensibilidad en 12 escenarios, no como un ahorro garantizado.
+  \item La predicción individual se complementó con una segmentación de clientes que orienta las acciones comerciales.
+\end{itemize}
+
+\subsection{Limitaciones}
+
+\begin{itemize}
+  \item \textbf{Duplicados sin identificador de reserva:} en la división agrupada sin copias compartidas entre entrenamiento y prueba ($n_{\text{test}} = 24{.}071$), el F1 de Random Forest baja de 0,8488 a 0,8225 y el AUC de 0,9584 a 0,9463. Aunque el impacto es acotado (-2,63 puntos de F1), confirma que parte del desempeño en la partición aleatoria viene de reconocer reservas repetidas de bloques grupales.
+  \item \textbf{Brecha de ajuste y menor interpretabilidad:} Random Forest presenta una brecha Train-CV de 0,0885 (0,0879 promedio en folds) y es menos interpretable directamente que una Regresión Logística o un Árbol individual.
+  \item \textbf{Costos supuestos:} el costo de los errores se estimó con valores supuestos, no con datos contables del hotel. Según el nivel de reventa y reubicación, la configuración más barata cambia (4 de 12 escenarios a favor del Exp.~2 frente a 8 de 12 a favor del Exp.~1, Sección~\ref{subsec:costos_exp2}).
+  \item \textbf{Alcance de los datos:} corresponden a dos hoteles en Portugal entre 2015 y 2017; los resultados son sensibles a cambios de estacionalidad y demanda y no se pueden generalizar a otros hoteles sin validarlos.
+  \item \textbf{Clustering:} separación moderada entre grupos (Silhouette 0,2465 en muestra de 10.000 reservas) y un Grupo 0 con 45,3\% de registros duplicados.
+\end{itemize}
+
+\subsection{Mejoras Propuestas}
+\label{subsec:mejoras}
+
+\begin{itemize}
+  \item Agregar un identificador único de reserva en el sistema del hotel, para separar reservas grupales reales de duplicados y validar sin que una copia quede en entrenamiento y otra en prueba.
+  \item Reentrenar el modelo por temporada y monitorear Recall y Precision mes a mes; si caen bajo las metas de negocio, revisar y actualizar el modelo.
+  \item Evaluar en operación el ajuste del umbral de decisión a partir de costos reales de reubicación y tasas efectivas de reventa entregados por el hotel, en vez de mantener fijo el umbral 0,50.
+  \item Probar el modelo en un piloto acotado con un solo hotel o segmento (por ejemplo, el Grupo 0) antes de extender el esquema de sobreventa dinámica a toda la operación.
+\end{itemize}
+
+\subsection{Alcance de la Fase 6 (Implementación)}
+
+De acuerdo con el alcance del Caso Semestral y del Examen Transversal, la fase de \textbf{Implementación / Despliegue en producción} (aplicaciones, APIs o integración con el sistema de reservas) \textbf{queda fuera del alcance} del proyecto. Las recomendaciones de uso y monitoreo quedan documentadas en la Sección~\ref{subsec:mejoras}.
+
+%=====================================================================
+\begin{thebibliography}{9}
+\addcontentsline{toc}{section}{Referencias}
+
+\bibitem{antonio2019}
+Antonio, N., de Almeida, A., \& Nunes, L. (2019). Hotel booking demand datasets. \emph{Data in Brief}, 22, 41-49. \url{https://doi.org/10.1016/j.dib.2018.11.126}
+
+\bibitem{antonio2017}
+Antonio, N., de Almeida, A., \& Nunes, L. (2017). Predicting hotel booking cancellations with machine learning. \emph{Current Issues in Tourism}, 22(19), 2392-2420. \url{https://doi.org/10.1080/13683500.2017.1410470}
+
+\bibitem{chen2011}
+Chen, C. C., Schwartz, Z., \& Vargas, P. (2011). The search for the best deal: How does lodging cancellation policy affect consumers' booking decisions? \emph{Journal of Travel Research}, 50(2), 129-144. \url{https://doi.org/10.1177/0047287510362784}
+
+\bibitem{kimes1989}
+Kimes, S. E. (1989). The basics of yield management. \emph{Cornell Hotel and Restaurant Administration Quarterly}, 30(3), 14-19. \url{https://doi.org/10.1177/001088048903000309}
+
+\bibitem{talluri2004}
+Talluri, K. T., \& van Ryzin, G. J. (2004). \emph{The Theory and Practice of Revenue Management}. Springer Science \& Business Media. \url{https://doi.org/10.1007/b139000}
+
+\bibitem{weatherford2003}
+Weatherford, L. R., \& Kimes, S. E. (2003). A comparison of forecasting methods for hotel revenue management. \emph{International Journal of Forecasting}, 19(3), 401-415. \url{https://doi.org/10.1016/S0169-2070(02)00011-0}
+
+\end{thebibliography}
+
+%=====================================================================
+\newpage
+\appendix
+\section{Anexo A: Código Fuente Completo del Notebook}
+\label{sec:anexo_codigo}
+%=====================================================================
+
+Dado que el archivo \texttt{.ipynb} no se entrega por separado, este anexo reúne el código fuente completo y reproducible ejecutado en Python (organizado por fase CRISP-DM) que genera todas las tablas, modelos y figuras presentadas en el informe.
+
+\subsection{Fase 2: Comprensión de los Datos (EDA)}
+\label{sec:anexo_eda}
+
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize, caption={Código completo: Fase 2: Comprensión de los Datos (EDA).}]
+# --- Bloque 1 (Celda de código 4) ---
+import os
+import urllib.request
+from IPython.display import display
+
+URL_CSV = "https://raw.githubusercontent.com/antoniojarasanchez/hotel-booking-demand/refs/heads/main/dataset/hotel_booking_demand.csv"
+
+RUTA_DATASET = "../dataset" if os.path.isdir("../dataset") else "."
+file_path = os.path.join(RUTA_DATASET, "hotel_booking_demand.csv")
+
+if not os.path.exists(file_path):
+    print(f"El archivo local '{file_path}' no se encontró en el entorno de Colab.")
+    if URL_CSV:
+        try:
+            print(f"Descargando dataset")
+            urllib.request.urlretrieve(URL_CSV, file_path)
+        except Exception as e:
+            print(f"Error al descargar el archivo: {e}")
+            print("Intenta cargar el archivo 'hotel_booking_demand.csv' manualmente.")
+    else:
+        print("URL no configurada. Configúrala o carga el archivo 'hotel_booking_demand.csv' manualmente.")
+else:
+    print(f"El archivo '{file_path}' ya existe.")
+
+# --- Bloque 2 (Celda de código 6) ---
+import pandas as pd
+import numpy as np
+
+# Carga del archivo CSV manejando cadenas que representan valores nulos.
+# El parámetro 'na_values' asegura que tanto "NULL" como posibles variantes con espacios
+# sean interpretados directamente como np.nan al momento del parsing.
+df = pd.read_csv(
+    file_path,
+    na_values=["NULL", "null", "Null", " "]
+)
+
+# --- Bloque 3 (Celda de código 7) ---
+import os
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+os.makedirs('figuras', exist_ok=True)
+
+def guardar(nombre):
+    """Guarda la figura activa en figuras/ para insertarla en el informe."""
+    plt.savefig(f'figuras/{nombre}.png', dpi=200, bbox_inches='tight')
+
+# --- Bloque 4 (Celda de código 9) ---
+print(f"Dimensiones del DataFrame (filas, columnas): {df.shape}")
+print(f"Total de registros (filas): {df.shape[0]}")
+print(f"Total de atributos (columnas): {df.shape[1]}")
+
+# --- Bloque 5 (Celda de código 11) ---
+df.info()
+
+# --- Bloque 6 (Celda de código 13) ---
+conceptual_types = {
+    'hotel': 'Categórica (Nominal)',
+    'is_canceled': 'Categórica (Binaria / Target)',
+    'lead_time': 'Numérica (Discreta)',
+    'arrival_date_year': 'Numérica (Discreta / Temporal)',
+    'arrival_date_month': 'Categórica (Ordinal / Temporal)',
+    'arrival_date_week_number': 'Numérica (Discreta / Temporal)',
+    'arrival_date_day_of_month': 'Numérica (Discreta / Temporal)',
+    'stays_in_weekend_nights': 'Numérica (Discreta)',
+    'stays_in_week_nights': 'Numérica (Discreta)',
+    'adults': 'Numérica (Discreta)',
+    'children': 'Numérica (Discreta)',
+    'babies': 'Numérica (Discreta)',
+    'meal': 'Categórica (Nominal)',
+    'country': 'Categórica (Nominal)',
+    'market_segment': 'Categórica (Nominal)',
+    'distribution_channel': 'Categórica (Nominal)',
+    'is_repeated_guest': 'Categórica (Binaria)',
+    'previous_cancellations': 'Numérica (Discreta)',
+    'previous_bookings_not_canceled': 'Numérica (Discreta)',
+    'reserved_room_type': 'Categórica (Nominal)',
+    'assigned_room_type': 'Categórica (Nominal)',
+    'booking_changes': 'Numérica (Discreta)',
+    'deposit_type': 'Categórica (Nominal)',
+    'agent': 'Categórica (Nominal / Identificador)',
+    'company': 'Categórica (Nominal / Identificador)',
+    'days_in_waiting_list': 'Numérica (Discreta)',
+    'customer_type': 'Categórica (Nominal)',
+    'adr': 'Numérica (Continua)',
+    'required_car_parking_spaces': 'Numérica (Discreta)',
+    'total_of_special_requests': 'Numérica (Discreta)',
+    'reservation_status': 'Categórica (Nominal)',
+    'reservation_status_date': 'Fecha (Temporal)'
+}
+
+# Construcción del DataFrame resumen
+summary_data = []
+for col in df.columns:
+    # Obtener el primer valor no nulo como ejemplo representativo
+    first_valid = df[col].dropna().iloc[0] if not df[col].dropna().empty else np.nan
+    summary_data.append({
+        'Variable': col,
+        'Tipo de Dato': str(df[col].dtype),
+        'Tipo Conceptual': conceptual_types.get(col, 'No Definido'),
+        'Ejemplo': first_valid
+    })
+
+df_summary = pd.DataFrame(summary_data)
+
+# Configurar pandas para visualizar todas las filas en Jupyter
+pd.set_option('display.max_rows', None)
+pd.set_option('display.max_columns', None)
+
+# Mostrar la tabla resumen
+df_summary
+
+# --- Bloque 7 (Celda de código 15) ---
+df['reservation_status_date'] = pd.to_datetime(
+    df['reservation_status_date'],
+    format='%Y-%m-%d'
+)
+
+# Verificación de la conversión
+print(f"Nuevo tipo de dato de reservation_status_date: {df['reservation_status_date'].dtype}")
+print(f"Rango de fechas registradas: {df['reservation_status_date'].min()} a {df['reservation_status_date'].max()}")
+
+# --- Bloque 8 (Celda de código 19) ---
+import pandas as pd
+
+# Percentiles relevantes:
+# - 1% y 5%: Inspección de cola izquierda y valores basales
+# - 25% (Q1), 50% (Mediana), 75% (Q3): Cuartiles estándar para rango intercuartílico
+# - 95% y 99%: Detección de colas derechas pesadas y posibles valores atípicos
+percentiles_analisis = [0.01, 0.05, 0.25, 0.50, 0.75, 0.95, 0.99]
+
+# Ejecución de describe sobre todas las columnas numéricas del dataset.
+# Se aplica transposición (.T) para que las variables figuren en filas y las métricas en columnas.
+df_describe_num = df.describe(percentiles=percentiles_analisis).T
+
+# Visualización del DataFrame resultante
+df_describe_num
+
+# --- Bloque 9 (Celda de código 21) ---
+# Lista de variables numéricas solicitadas
+variables_foco = [
+    'lead_time',
+    'adr',
+    'stays_in_weekend_nights',
+    'stays_in_week_nights',
+    'adults',
+    'booking_changes',
+    'days_in_waiting_list'
+]
+
+# Construcción iterativa de una tabla con métricas de tendencia central y dispersión
+metricas = []
+
+for var in variables_foco:
+    # Se extrae la serie omitiendo nulos puntuales para asegurar el cálculo
+    serie = df[var].dropna()
+
+    media = serie.mean()                  # Media aritmética
+    mediana = serie.median()              # Mediana (valor que divide el 50% de los datos)
+    desv_std = serie.std()                # Desviación estándar muestral
+    minimo = serie.min()                  # Valor mínimo
+    maximo = serie.max()                  # Valor máximo
+    rango = maximo - minimo               # Rango total (amplitud)
+    q25 = serie.quantile(0.25)            # Primer cuartil (Q1)
+    q75 = serie.quantile(0.75)            # Tercer cuartil (Q3)
+    iqr = q75 - q25                       # Rango intercuartílico (dispersión robusta)
+    skewness = serie.skew()               # Coeficiente de asimetría de Fisher-Pearson
+
+    metricas.append({
+        'Variable': var,
+        'Media': media,
+        'Mediana': mediana,
+        'Desv. Estándar': desv_std,
+        'Mínimo': minimo,
+        'Máximo': maximo,
+        'Rango Total': rango,
+        'IQR (Q3-Q1)': iqr,
+        'Asimetría (Skew)': skewness
+    })
+
+# Conversión a DataFrame estructurado
+df_dispersion = pd.DataFrame(metricas).set_index('Variable')
+
+# Visualización de la tabla de dispersión
+df_dispersion
+
+# --- Bloque 10 (Celda de código 23) ---
+# Variables categóricas clave a inspeccionar
+variables_categoricas = [
+    'hotel',
+    'meal',
+    'market_segment',
+    'distribution_channel',
+    'deposit_type',
+    'customer_type',
+    'reserved_room_type'
+]
+
+# Diccionario para almacenar las tablas de frecuencias por cada variable
+tablas_frecuencia = {}
+
+for cat in variables_categoricas:
+    # Conteo de ocurrencias absolutas (incluyendo nulos si existieran con dropna=False)
+    conteo_abs = df[cat].value_counts(dropna=False)
+
+    # Proporción relativa convertida a porcentaje
+    conteo_pct = df[cat].value_counts(dropna=False, normalize=True) * 100
+
+    # Consolidación en un DataFrame de dos columnas
+    tabla_cat = pd.DataFrame({
+        'Frecuencia Absoluta': conteo_abs,
+        'Porcentaje (%)': conteo_pct
+    })
+
+    # Se asigna un nombre al índice para identificar la categoría en el reporte
+    tabla_cat.index.name = cat
+
+    tablas_frecuencia[cat] = tabla_cat
+
+    # Impresión estructurada en pantalla para Jupyter
+    print(f"--- Frecuencias para: {cat} ---")
+    display(tabla_cat)
+    print("\n")
+
+# --- Bloque 11 (Celda de código 27) ---
+import numpy as np
+import pandas as pd
+
+# Conteo absoluto de frecuencias
+target_counts = df['is_canceled'].value_counts()
+
+# Cálculo de frecuencias relativas porcentuales
+target_pct = df['is_canceled'].value_counts(normalize=True) * 100
+
+# Consolidación en tabla resumen con etiquetas legibles
+df_target_global = pd.DataFrame(
+    {
+        'Frecuencia Absoluta': target_counts,
+        'Porcentaje (%)': target_pct,
+    },
+    index=[0, 1],
+)
+
+df_target_global.index = [
+    'No Cancelada (0)',
+    'Cancelada (1)',
+]  # Etiquetado conceptual
+df_target_global.index.name = 'Estado'
+
+# Despliegue de la tabla de distribución global
+df_target_global
+
+# --- Bloque 12 (Celda de código 29) ---
+# Tabla de contingencia con frecuencias absolutas y totales marginales
+contingencia_hotel_abs = pd.crosstab(
+    df['hotel'],
+    df['is_canceled'],
+    margins=True,
+    margins_name='Total',
+)
+contingencia_hotel_abs.columns = ['No Cancelada (0)', 'Cancelada (1)', 'Total']
+
+# Tabla de contingencia normalizada por filas para obtener tasas relativas por hotel (%)
+contingencia_hotel_pct = (
+    pd.crosstab(df['hotel'], df['is_canceled'], normalize='index') * 100
+)
+contingencia_hotel_pct.columns = [
+    '% No Cancelada (0)',
+    '% Cancelada (1) [Tasa]',
+]
+
+# Unión de ambas tablas para reporte unificado
+resumen_por_hotel = contingencia_hotel_abs.iloc[:-1].join(
+    contingencia_hotel_pct
+)
+
+# Despliegue del desglose por tipo de hotel
+resumen_por_hotel
+
+# --- Bloque 13 (Celda de código 31) ---
+# Lista de factores estratégicos a contrastar contra is_canceled
+variables_cruce = [
+    'deposit_type',
+    'market_segment',
+    'customer_type',
+    'is_repeated_guest',
+]
+
+tablas_cruce = {}
+
+for var in variables_cruce:
+    # Agrupación para obtener:
+    # 1. Total de reservas del estrato (count)
+    # 2. Total de cancelaciones absolutas (sum)
+    # 3. Tasa de cancelación porcentual (mean * 100)
+    resumen_var = df.groupby(var)['is_canceled'].agg(
+        Total_Reservas='count',
+        Cancelaciones='sum',
+        Tasa_Cancelacion_Pct=lambda x: x.mean() * 100,
+    )
+
+    # Ordenamiento descendente por tasa de cancelación para facilitar lectura analítica
+    resumen_var = resumen_var.sort_values(
+        by='Tasa_Cancelacion_Pct', ascending=False
+    )
+
+    tablas_cruce[var] = resumen_var
+
+    print(f'=== Tasa de Cancelación por: {var} ===')
+    display(resumen_var)
+    print('\n')
+
+# --- Bloque 14 (Celda de código 33) ---
+import pandas as pd
+
+# 1. Agrupación por tipo de depósito y segmento de mercado
+analisis_deposito = df.groupby(["deposit_type", "market_segment"]).agg(
+    Total_Reservas=("is_canceled", "count"),
+    Cancelaciones=("is_canceled", "sum"),
+    Tasa_Cancelacion_Pct=("is_canceled", lambda x: x.mean() * 100),
+    Lead_Time_Mediano=("lead_time", "median"),
+    ADR_Promedio=("adr", "mean"),
+)
+
+# 2. Cálculo del peso relativo (%): cuánto representa cada segmento dentro de su categoría de depósito
+analisis_deposito["%_Dentro_De_Deposito"] = (
+    analisis_deposito["Total_Reservas"]
+    / analisis_deposito.groupby(level="deposit_type")[
+        "Total_Reservas"
+    ].transform("sum")
+    * 100
+)
+
+# 3. Reordenamiento de columnas para lectura analítica
+columnas_ordenadas = [
+    "Total_Reservas",
+    "%_Dentro_De_Deposito",
+    "Cancelaciones",
+    "Tasa_Cancelacion_Pct",
+    "Lead_Time_Mediano",
+    "ADR_Promedio",
+]
+analisis_deposito = analisis_deposito[columnas_ordenadas]
+
+# 4. Ordenamiento jerárquico: agrupado por deposit_type y ordenado descendentemente por volumen de reservas
+analisis_deposito = analisis_deposito.sort_values(
+    by=["deposit_type", "Total_Reservas"], ascending=[True, False]
+)
+
+# Formato numérico a dos decimales solo para esta tabla (sin alterar el formato global de pandas)
+analisis_deposito.round(2)
+
+# --- Bloque 15 (Celda de código 35) ---
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+# Configuración del estilo visual base
+sns.set_theme(style="whitegrid")
+fig, axes = plt.subplots(1, 2, figsize=(14, 5))
+
+# ------------------------------------------------------------------------------
+# Gráfico 1: Distribución global de is_canceled
+# ------------------------------------------------------------------------------
+palette_global = ["#2b5c8f", "#d95f02"]
+
+ax1 = sns.countplot(
+    data=df,
+    x="is_canceled",
+    hue="is_canceled",
+    palette=palette_global,
+    legend=False,
+    ax=axes[0],
+)
+
+axes[0].set_title(
+    "Distribución Global de la Variable Objetivo (is_canceled)",
+    fontsize=12,
+    fontweight="bold",
+)
+axes[0].set_xlabel("Estado de la Reserva", fontsize=10)
+axes[0].set_ylabel("Cantidad de Reservas", fontsize=10)
+
+axes[0].set_xticks([0, 1])
+axes[0].set_xticklabels(["No Cancelada (0)", "Cancelada (1)"])
+
+# Etiquetas sobre cada barra con volumen absoluto y porcentaje
+total_obs = len(df)
+for p in ax1.patches:
+    height = p.get_height()
+    percentage = f"{(height / total_obs) * 100:.2f}%"
+    ax1.annotate(
+        f"{int(height):,}\n({percentage})",
+        (p.get_x() + p.get_width() / 2.0, height + 1500),
+        ha="center",
+        va="bottom",
+        fontsize=10,
+        fontweight="bold",
+    )
+
+# Holgura superior para que las etiquetas no se corten
+axes[0].set_ylim(0, max(df["is_canceled"].value_counts()) * 1.15)
+
+# ------------------------------------------------------------------------------
+# Gráfico 2: Comparación de tasa de cancelación por tipo de hotel
+# ------------------------------------------------------------------------------
+tasa_hotel = (
+    df.groupby("hotel")["is_canceled"].mean().reset_index(name="tasa_pct")
+)
+tasa_hotel["tasa_pct"] = tasa_hotel["tasa_pct"] * 100
+
+palette_hotel = ["#4575b4", "#74add1"]
+
+ax2 = sns.barplot(
+    data=tasa_hotel,
+    x="hotel",
+    y="tasa_pct",
+    hue="hotel",
+    palette=palette_hotel,
+    legend=False,
+    ax=axes[1],
+    edgecolor="black",
+    linewidth=0.8,
+)
+
+axes[1].set_title(
+    "Tasa de Cancelación Efectiva por Tipo de Hotel (%)",
+    fontsize=12,
+    fontweight="bold",
+)
+axes[1].set_xlabel("Tipo de Hotel", fontsize=10)
+axes[1].set_ylabel("Tasa de Cancelación (%)", fontsize=10)
+axes[1].set_ylim(0, 50)
+
+for p in ax2.patches:
+    height = p.get_height()
+    ax2.annotate(
+        f"{height:.2f}%",
+        (p.get_x() + p.get_width() / 2.0, height + 1.0),
+        ha="center",
+        va="bottom",
+        fontsize=10,
+        fontweight="bold",
+    )
+
+plt.tight_layout()
+guardar('target_hotel')
+plt.show()
+
+# --- Bloque 16 (Celda de código 39) ---
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+plt.figure(figsize=(8, 4.5))
+sns.histplot(data=df, x="lead_time", bins=50, kde=True)
+plt.title("Distribución del tiempo de anticipación de reserva (lead_time)")
+plt.xlabel("Días de anticipación (lead_time)")
+plt.ylabel("Cantidad de reservas")
+plt.tight_layout()
+guardar('lead_time_hist')
+plt.show()
+
+# --- Bloque 17 (Celda de código 41) ---
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+# Definición del orden cronológico natural de los meses para el eje X
+meses_ordenados = [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
+]
+
+plt.figure(figsize=(11, 5))
+sns.countplot(
+    data=df, x="arrival_date_month", hue="hotel", order=meses_ordenados
+)
+plt.title("Volumen mensual de llegadas de reserva por tipo de hotel")
+plt.xlabel("Mes de llegada")
+plt.ylabel("Cantidad de reservas")
+plt.xticks(rotation=45)
+plt.legend(title="Hotel")
+plt.tight_layout()
+guardar('estacionalidad')
+plt.show()
+
+# --- Bloque 18 (Celda de código 43) ---
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+plt.figure(figsize=(7, 5))
+sns.boxplot(data=df, x="is_canceled", y="lead_time")
+plt.title("Comparación de lead_time según estado de la reserva")
+plt.xlabel("Estado de la reserva")
+plt.ylabel("Días de anticipación (lead_time)")
+plt.xticks([0, 1], ["No Cancelada (0)", "Cancelada (1)"])
+plt.tight_layout()
+guardar('lead_time_box')
+plt.show()
+
+# --- Bloque 19 (Celda de código 45) ---
+import matplotlib.pyplot as plt
+import pandas as pd
+
+# Tabla de contingencia normalizada por filas para obtener proporciones porcentuales
+prop_segmento = (
+    pd.crosstab(df["market_segment"], df["is_canceled"], normalize="index")
+    * 100
+)
+
+# Ordenamiento descendente según la proporción de canceladas (columna 1)
+prop_segmento = prop_segmento.sort_values(by=1, ascending=False)
+
+# Visualización mediante gráfico de barras apiladas al 100%
+ax = prop_segmento.plot(kind="bar", stacked=True, figsize=(10, 5))
+
+plt.title("Proporción relativa de cancelaciones por segmento de mercado (%)")
+plt.xlabel("Segmento de mercado")
+plt.ylabel("Porcentaje (%)")
+plt.legend(["No Cancelada (0)", "Cancelada (1)"], title="Estado")
+plt.xticks(rotation=45)
+plt.tight_layout()
+guardar('segmento')
+plt.show()
+
+# --- Bloque 20 (Celda de código 47) ---
+# 1. Duplicados
+n_duplicados = df.duplicated().sum()
+n_duplicados_full = df.duplicated(keep=False).sum()
+print(f"Filas completamente duplicadas: {n_duplicados}")
+print(f"Filas involucradas en duplicados (keep=False): {n_duplicados_full}")
+
+# 2. Cardinalidad de variables categóricas
+card = pd.DataFrame({
+    'Valores únicos': [df[c].nunique(dropna=True) for c in
+        ['country', 'agent', 'company', 'reserved_room_type', 'assigned_room_type']],
+    'Nulos': [df[c].isnull().sum() for c in
+        ['country', 'agent', 'company', 'reserved_room_type', 'assigned_room_type']]
+}, index=['country', 'agent', 'company', 'reserved_room_type', 'assigned_room_type'])
+print(card)
+
+# --- Bloque 21 (Celda de código 49) ---
+num_pearson = df.select_dtypes('number').drop(columns=['agent', 'company'])
+corr = num_pearson.corr(method='pearson')
+mascara = np.triu(np.ones_like(corr, dtype=bool))
+
+plt.figure(figsize=(13, 10))
+sns.heatmap(corr, mask=mascara, annot=True, fmt='.2f', cmap='RdBu_r', center=0,
+            vmin=-1, vmax=1, annot_kws={'size': 7}, linewidths=0.5)
+plt.title('Gráfico 5: Matriz de correlación de Pearson (variables numéricas)')
+guardar('pearson')
+plt.show()
+
+print(corr['is_canceled'].drop('is_canceled').sort_values(key=abs, ascending=False).round(3))
+
+# --- Bloque 22 (Celda de código 52) ---
+vars_dist = [
+    'lead_time', 'adr', 'stays_in_weekend_nights', 'stays_in_week_nights',
+    'adults', 'children', 'babies', 'previous_cancellations',
+    'previous_bookings_not_canceled', 'booking_changes',
+    'days_in_waiting_list', 'required_car_parking_spaces',
+    'total_of_special_requests'
+]
+
+fig, axes = plt.subplots(4, 4, figsize=(18, 13))
+axes_flat = axes.ravel()
+for ax, v in zip(axes_flat, vars_dist):
+    s = df[v].dropna()
+    p99 = s.quantile(0.99)
+    lim = p99 if p99 > 0 else s.quantile(0.999)
+    etq = 'P99' if p99 > 0 else 'P99.9'
+    datos = df[df[v].notna() & (df[v] <= lim)]
+    sns.histplot(data=datos, x=v, hue='is_canceled', stat='density', common_norm=False,
+                 element='step', discrete=datos[v].nunique() <= 15, ax=ax)
+    ax.set_title(f'{v}  (hasta {etq} = {lim:g})', fontsize=9.5)
+for ax in axes_flat[len(vars_dist):]:
+    ax.set_visible(False)
+fig.suptitle('Gráfico 6: Distribución de las 13 variables numéricas por estado (0 = no cancelada, 1 = cancelada)', y=1.01)
+plt.tight_layout()
+guardar('histogramas')
+plt.show()
+
+# --- Bloque 23 (Celda de código 55) ---
+fig, axes = plt.subplots(4, 4, figsize=(18, 13))
+axes_flat = axes.ravel()
+for ax, v in zip(axes_flat, vars_dist):
+    s = df[v].dropna()
+    p99 = s.quantile(0.99)
+    lim = p99 if p99 > 0 else s.quantile(0.999)
+    etq = 'P99' if p99 > 0 else 'P99.9'
+    fuera = int((s > lim).sum())
+    sns.boxplot(data=df, x='is_canceled', y=v, ax=ax, fliersize=1.5)
+    margen = max(0.3, (lim - s.min()) * 0.08)
+    ax.set_ylim(s.min() - margen, lim + margen)
+    ax.set_title(f'{v}  ({fuera} sobre {etq})', fontsize=9.5)
+for ax in axes_flat[len(vars_dist):]:
+    ax.set_visible(False)
+fig.suptitle('Gráfico 7: Boxplots de las 13 variables numéricas por estado (extremos analizados en Fase 3)', y=1.01)
+plt.tight_layout()
+guardar('boxplots')
+plt.show()
+\end{lstlisting}
+
+\subsection{Fase 3: Preparación de los Datos}
+\label{sec:anexo_prep}
+
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize, caption={Código completo: Fase 3: Preparación de los Datos.}]
+# --- Bloque 1 (Celda de código 59) ---
+import pandas as pd
+import numpy as np
+
+df_clean = df.copy()
+
+# Solo elimina las que aún estén presentes (permite reejecutar la celda)
+cols_leakage = [c for c in ['reservation_status', 'reservation_status_date',
+                            'assigned_room_type', 'booking_changes'] if c in df_clean.columns]
+df_clean = df_clean.drop(columns=cols_leakage)
+
+print(f"Atributos antes : {df.shape[1]}")
+print(f"Atributos después: {df_clean.shape[1]}")
+print(f"Eliminadas: {cols_leakage}")
+
+# --- Bloque 2 (Celda de código 62) ---
+nulos = df_clean.isna().sum()
+nulos = nulos[nulos > 0].sort_values(ascending=False)
+
+display(pd.DataFrame({
+    'Nulos': nulos,
+    '% del total': (nulos / len(df_clean) * 100).round(2)
+}))
+
+# --- Bloque 3 (Celda de código 63) ---
+df_clean['children'] = df_clean['children'].fillna(0).astype(int)
+df_clean['country']  = df_clean['country'].fillna('UNK')
+df_clean['agent']    = df_clean['agent'].fillna(0).astype(int).astype(str)
+
+# Guarda: evita el error si la celda se ejecuta dos veces
+if 'company' in df_clean.columns:
+    df_clean['tiene_convenio'] = df_clean['company'].notna().astype(int)
+    df_clean = df_clean.drop(columns=['company'])
+
+print(f"Nulos restantes: {df_clean.isna().sum().sum()}")
+print(f"'tiene_convenio' creada: {'tiene_convenio' in df_clean.columns}")
+
+# --- Bloque 4 (Celda de código 66) ---
+# Variable auxiliar: estancia completa (se reutiliza en variables derivadas)
+df_clean['total_noches'] = (df_clean['stays_in_weekend_nights']
+                            + df_clean['stays_in_week_nights'])
+
+vars_iqr = ['lead_time','adr','total_noches','stays_in_week_nights',
+            'stays_in_weekend_nights','total_of_special_requests','adults','children',
+            'babies','previous_cancellations','previous_bookings_not_canceled',
+            'days_in_waiting_list','required_car_parking_spaces']
+
+filas = []
+for v in vars_iqr:
+    s = df_clean[v]
+    q1, q3 = s.quantile(0.25), s.quantile(0.75)
+    iqr = q3 - q1
+    lim_inf, lim_sup = q1 - 1.5*iqr, q3 + 1.5*iqr
+    n_out = int(((s < lim_inf) | (s > lim_sup)).sum())
+    filas.append({'Variable': v, 'Q1': q1, 'Q3': q3, 'IQR': iqr,
+                  'Límite sup.': round(lim_sup, 2), 'Atípicos': n_out,
+                  '%': round(n_out/len(s)*100, 2), 'Máximo': s.max(),
+                  'Asimetría': round(s.skew(), 2)})
+
+tabla_out = pd.DataFrame(filas)
+
+print("Variables con IQR > 0 (criterio aplicable):")
+display(tabla_out[tabla_out.IQR > 0].sort_values('%', ascending=False).set_index('Variable'))
+print("\nVariables con IQR = 0 (criterio NO aplicable):")
+display(tabla_out[tabla_out.IQR == 0].sort_values('%', ascending=False).set_index('Variable'))
+
+# --- Bloque 5 (Celda de código 68) ---
+print(f"Tasa de cancelación global: {df_clean.is_canceled.mean()*100:.2f}%\n")
+
+for etiqueta, m in [('lead_time > 373 días', df_clean.lead_time > 373),
+                    ('adr > 211,06 €',       df_clean.adr > 211.06),
+                    ('total_noches > 7',     df_clean.total_noches > 7)]:
+    print(f"{etiqueta:22s} n={m.sum():6d}  "
+          f"tasa atípicos={df_clean[m].is_canceled.mean()*100:5.2f}%  "
+          f"tasa resto={df_clean[~m].is_canceled.mean()*100:5.2f}%")
+
+# --- Bloque 6 (Celda de código 70) ---
+decisiones = {
+    'lead_time': ('Legítimo', 'Conservar: los atípicos cancelan 66,7% y son señal'),
+    'adr': ('2 errores + cola legítima', 'Eliminar -6,38 € y 5.400 €; conservar 211-510 €'),
+    'total_noches': ('645 errores + estancias largas', 'Eliminar 0 noches; conservar > 7 noches'),
+    'stays_in_week_nights': ('Legítimo', 'Conservar; fuera de NUM por colinealidad con total_noches'),
+    'stays_in_weekend_nights': ('Legítimo', 'Conservar; fuera de NUM por colinealidad con total_noches'),
+    'total_of_special_requests': ('Legítimo', 'Conservar: 4-5 solicitudes son posibles y son señal'),
+    'adults': ('180 sin huéspedes + grupos', 'Eliminar reservas sin huéspedes; conservar grupos'),
+    'children': ('1 imposible', 'Eliminar la reserva con 10 niños'),
+    'babies': ('2 imposibles', 'Eliminar las reservas con 9 y 10 bebés'),
+    'previous_cancellations': ('Legítimo', 'Conservar: los atípicos cancelan 91,6%'),
+    'previous_bookings_not_canceled': ('Legítimo', 'Conservar: clientes recurrentes'),
+    'days_in_waiting_list': ('Legítimo', 'Conservar: las esperas largas existen'),
+    'required_car_parking_spaces': ('Legítimo', 'Conservar: el estacionamiento no depende de la capacidad de la habitación'),
+}
+
+evidencia = []
+for v in vars_iqr:
+    s = df_clean[v]
+    q1, q3 = s.quantile(0.25), s.quantile(0.75)
+    iqr = q3 - q1
+    grupo = ((s < q1 - 1.5*iqr) | (s > q3 + 1.5*iqr)) if iqr > 0 else (s != s.mode()[0])
+    evidencia.append({
+        'Variable': v,
+        'Grupo comparado': 'Atípicos IQR' if iqr > 0 else 'Valor distinto de la moda',
+        'n grupo': int(grupo.sum()),
+        'Tasa grupo (%)': round(df_clean.loc[grupo, 'is_canceled'].mean()*100, 2),
+        'Tasa resto (%)': round(df_clean.loc[~grupo, 'is_canceled'].mean()*100, 2),
+        'Naturaleza': decisiones[v][0],
+        'Decisión': decisiones[v][1]})
+
+display(pd.DataFrame(evidencia).set_index('Variable'))
+
+# --- Bloque 7 (Celda de código 72) ---
+n_inicial = len(df_clean)
+
+mask_adr = (df_clean['adr'] < 0) | (df_clean['adr'] > 1000)
+print(f"ADR fuera de rango comercial: {mask_adr.sum()}")
+df_clean = df_clean[~mask_adr]
+
+huespedes = df_clean['adults'] + df_clean['children'] + df_clean['babies']
+print(f"Reservas sin huéspedes: {(huespedes == 0).sum()}")
+df_clean = df_clean[huespedes > 0]
+
+print(f"Estancias de 0 noches: {(df_clean.total_noches == 0).sum()}")
+df_clean = df_clean[df_clean.total_noches > 0]
+
+# Registros imposibles: ninguna habitación admite 9-10 bebés o 10 niños
+mask_imposible = (df_clean['babies'] >= 9) | (df_clean['children'] >= 10)
+print(f"Registros con ocupación imposible: {mask_imposible.sum()}")
+df_clean = df_clean[~mask_imposible]
+
+n_final = len(df_clean)
+print(f"\nEliminadas: {n_inicial - n_final} ({(n_inicial-n_final)/n_inicial*100:.2f}%)")
+print(f"Registros finales: {n_final}")
+print(f"Tasa de cancelación: {df_clean['is_canceled'].mean()*100:.2f}%")
+print(f"ADR máximo tras depurar: {df_clean.adr.max():.2f} €")
+
+# --- Bloque 8 (Celda de código 75) ---
+# Composición del grupo (total_noches ya se creó en el paso de atípicos)
+df_clean['total_huespedes'] = (df_clean['adults'] + df_clean['children']
+                               + df_clean['babies'])
+df_clean['es_familia'] = ((df_clean['children'] + df_clean['babies']) > 0).astype(int)
+df_clean['adr_por_persona'] = df_clean['adr'] / df_clean['total_huespedes']
+
+# Fecha de llegada consolidada a partir de los cuatro campos fragmentados
+meses = {'January':1,'February':2,'March':3,'April':4,'May':5,'June':6,
+         'July':7,'August':8,'September':9,'October':10,'November':11,'December':12}
+df_clean['mes_num'] = df_clean['arrival_date_month'].map(meses)
+df_clean['fecha_llegada'] = pd.to_datetime(dict(
+    year=df_clean['arrival_date_year'],
+    month=df_clean['mes_num'],
+    day=df_clean['arrival_date_day_of_month']))
+
+# Codificación cíclica del mes: diciembre y enero son contiguos
+df_clean['mes_sin'] = np.sin(2 * np.pi * df_clean['mes_num'] / 12)
+df_clean['mes_cos'] = np.cos(2 * np.pi * df_clean['mes_num'] / 12)
+
+# Proporción histórica de incumplimiento del cliente
+total_prev = (df_clean['previous_cancellations']
+              + df_clean['previous_bookings_not_canceled'])
+df_clean['ratio_canc_previas'] = np.where(
+    total_prev > 0, df_clean['previous_cancellations'] / total_prev, 0)
+
+display(df_clean[['total_noches','total_huespedes','adr_por_persona',
+                  'mes_sin','mes_cos','ratio_canc_previas']].head())
+
+# --- Bloque 9 (Celda de código 78) ---
+n_dup = df_clean.duplicated().sum()
+print(f"Filas duplicadas tras la limpieza: {n_dup} ({n_dup/len(df_clean)*100:.1f}%)")
+
+# Marcar sin eliminar: la decisión se traslada a la etapa de evaluación
+df_clean['es_duplicado'] = df_clean.duplicated(keep='first').astype(int)
+
+# --- Bloque 10 (Celda de código 81) ---
+derivadas = ['total_noches','total_huespedes','adr_por_persona',
+             'ratio_canc_previas','mes_sin','mes_cos']
+
+controles = pd.DataFrame([
+    {'Control': 'Nulos en el conjunto',      'Esperado': '0',
+     'Obtenido': df_clean.isna().sum().sum()},
+    {'Control': 'Registros conservados',     'Esperado': '≥ 99%',
+     'Obtenido': f"{len(df_clean):,} ({len(df_clean)/len(df)*100:.2f}%)"},
+    {'Control': 'Tasa de cancelación',       'Esperado': 'Variación < 1 pto',
+     'Obtenido': f"{df.is_canceled.mean()*100:.2f}% → {df_clean.is_canceled.mean()*100:.2f}%"},
+    {'Control': 'ADR máximo',                'Esperado': 'Rango comercial',
+     'Obtenido': f"{df.adr.max():.2f} € → {df_clean.adr.max():.2f} €"},
+    {'Control': 'Infinitos/NaN en derivadas','Esperado': '0',
+     'Obtenido': int(np.isinf(df_clean[derivadas]).sum().sum()
+                     + df_clean[derivadas].isna().sum().sum())},
+])
+display(controles.set_index('Control'))
+
+df_clean.to_csv(os.path.join(RUTA_DATASET, 'hotel_booking_clean.csv'), index=False)
+print(f"\nConjunto exportado. Dimensiones finales: {df_clean.shape}")
+\end{lstlisting}
+
+\subsection{Fase 4.1: Modelado - Experimento 1}
+\label{sec:anexo_exp1}
+
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize, caption={Código completo: Fase 4.1: Modelado - Experimento 1.}]
+# --- Bloque 1 (Celda de código 88) ---
+from sklearn.model_selection import train_test_split
+
+# 1. Definición de variables predictoras (18 numéricas parsimoniosas)
+NUM = ['lead_time','total_noches','total_huespedes',
+       'adr','adr_por_persona','previous_cancellations','previous_bookings_not_canceled',
+       'ratio_canc_previas','days_in_waiting_list',
+       'required_car_parking_spaces','total_of_special_requests','mes_sin','mes_cos',
+       'arrival_date_week_number','is_repeated_guest','tiene_convenio','es_familia',
+       'arrival_date_year']
+
+CAT = ['hotel','meal','country','market_segment','distribution_channel',
+       'deposit_type','customer_type','reserved_room_type','agent']
+
+# 2. Control previo a la partición
+requeridas = NUM + CAT + ['is_canceled', 'es_duplicado', 'fecha_llegada']
+faltantes = [c for c in requeridas if c not in df_clean.columns]
+
+if faltantes:
+    raise ValueError(f"Faltan columnas requeridas en df_clean: {faltantes}")
+else:
+    print(f"Todas las columnas presentes. df_clean: {df_clean.shape}")
+    print(f"Nulos: {df_clean.isna().sum().sum()} | Tasa cancelación: {df_clean.is_canceled.mean()*100:.2f}%")
+
+# 3. Partición de datos
+X   = df_clean[NUM + CAT]
+y   = df_clean['is_canceled']
+dup = df_clean['es_duplicado']
+
+X_tr, X_te, y_tr, y_te, dup_tr, dup_te = train_test_split(
+    X, y, dup, test_size=0.2, random_state=42, stratify=y
+)
+
+print(f"Entrenamiento: {X_tr.shape} | Prueba: {X_te.shape}")
+print(f"Tasa de cancelación - train: {y_tr.mean()*100:.2f}% | test: {y_te.mean()*100:.2f}%")
+print('NUM:', NUM)
+print('CAT:', CAT)
+
+# --- Bloque 2 (Celda de código 90) ---
+print("Cardinalidad antes:",
+      {c: X_tr[c].nunique() for c in ['country', 'agent']})
+
+# Top-20 calculado SOLO con el conjunto de entrenamiento
+tops = {c: set(X_tr[c].value_counts().head(20).index) for c in ['country', 'agent']}
+
+def agrupar(Xd):
+    Xd = Xd.copy()
+    for c, keep in tops.items():
+        Xd[c] = np.where(Xd[c].isin(keep), Xd[c], 'OTROS')
+    return Xd
+
+X_tr, X_te = agrupar(X_tr), agrupar(X_te)
+
+print("Cardinalidad después:",
+      {c: X_tr[c].nunique() for c in ['country', 'agent']})
+
+# --- Bloque 3 (Celda de código 92) ---
+from sklearn.compose import ColumnTransformer
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import OneHotEncoder, StandardScaler
+
+prep = ColumnTransformer([
+    ('num', StandardScaler(), NUM),
+    ('cat', OneHotEncoder(handle_unknown='ignore', min_frequency=20), CAT)
+])
+
+# Evidencia del resultado de las transformaciones
+prep.fit(X_tr)
+X_tr_prep = prep.transform(X_tr)
+
+print(f"Dimensión antes  : {X_tr.shape[1]} variables "
+      f"({len(NUM)} numéricas + {len(CAT)} categóricas)")
+print(f"Dimensión después: {X_tr_prep.shape[1]} columnas")
+print(f"  - Numéricas escaladas  : {len(NUM)}")
+print(f"  - Generadas por One-Hot: "
+      f"{len(prep.named_transformers_['cat'].get_feature_names_out())}")
+
+num_scaled = X_tr_prep[:, :len(NUM)].toarray()
+print(f"\nVerificación del escalado - media: {num_scaled.mean():.2e} | "
+      f"desviación: {num_scaled.std():.4f}")
+print("\nEjemplo de columnas generadas:")
+print(list(prep.named_transformers_['cat'].get_feature_names_out()[:8]))
+
+# --- Bloque 4 (Celda de código 96) ---
+from sklearn.linear_model import LogisticRegression
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.metrics import (accuracy_score, precision_score, recall_score,
+                             f1_score, roc_auc_score)
+
+modelos = {
+    'Regresión Logística': LogisticRegression(max_iter=1000,
+                                              class_weight='balanced',
+                                              random_state=42),
+    'Árbol de Decisión':   DecisionTreeClassifier(max_depth=8,
+                                                  min_samples_leaf=50,
+                                                  random_state=42),
+    'Random Forest':       RandomForestClassifier(n_estimators=200,
+                                                  min_samples_leaf=2,
+                                                  n_jobs=-1,
+                                                  random_state=42),
+}
+
+resultados, pipes, preds, probas = [], {}, {}, {}
+for nombre, modelo in modelos.items():
+    pipe = Pipeline([('prep', prep), ('clf', modelo)])
+    pipe.fit(X_tr, y_tr)
+    p  = pipe.predict(X_te)
+    pr = pipe.predict_proba(X_te)[:, 1]
+    resultados.append({
+        'Modelo':    nombre,
+        'Accuracy':  accuracy_score(y_te, p),
+        'Precision': precision_score(y_te, p, zero_division=0),
+        'Recall':    recall_score(y_te, p, zero_division=0),
+        'F1-Score':  f1_score(y_te, p, zero_division=0),
+        'ROC-AUC':   roc_auc_score(y_te, pr)})
+    pipes[nombre], preds[nombre], probas[nombre] = pipe, p, pr
+
+tabla = pd.DataFrame(resultados).set_index('Modelo').round(4)
+display(tabla)
+
+# --- Bloque 5 (Celda de código 99) ---
+muestra = X_te.head(10)[['hotel', 'lead_time', 'market_segment', 'deposit_type']].copy()
+muestra['Real'] = y_te.head(10).values
+for nombre, p in preds.items():
+    muestra[f'Pred. {nombre}'] = p[:10]
+muestra['P(cancela) RF'] = probas['Random Forest'][:10].round(3)
+display(muestra)
+
+# --- Bloque 6 (Celda de código 101) ---
+from sklearn.metrics import confusion_matrix, ConfusionMatrixDisplay
+import matplotlib.pyplot as plt
+
+fig, axes = plt.subplots(1, 3, figsize=(15, 4.2))
+
+detalle = []
+for ax, (nombre, p) in zip(axes, preds.items()):
+    cm = confusion_matrix(y_te, p)
+    tn, fp, fn, tp = cm.ravel()
+    ConfusionMatrixDisplay(cm, display_labels=['No cancelada', 'Cancelada']).plot(
+        ax=ax, cmap='Blues', colorbar=False, values_format=',d')
+    ax.set_title(nombre, fontweight='bold')
+    ax.set_xlabel('Predicción'); ax.set_ylabel('Valor real')
+    detalle.append({'Modelo': nombre,
+                    'VN (acierta no cancela)': tn,
+                    'FP (alarma falsa)': fp,
+                    'FN (cancelación no detectada)': fn,
+                    'VP (detecta cancelación)': tp})
+
+plt.tight_layout();
+guardar('matrices_exp1')
+plt.show()
+display(pd.DataFrame(detalle).set_index('Modelo'))
+
+# --- Bloque 7 (Celda de código 103) ---
+ADR_MEDIO = df_clean['adr'].mean()
+LOS_MEDIO = df_clean['total_noches'].mean()
+
+def costo_errores(y_true, y_pred, c_fp=250.0, reventa=0.0):
+    """Costo ESTIMADO bajo supuestos. FP = reubicar al huésped; FN = noches que no se revenden."""
+    tn, fp, fn, tp = confusion_matrix(y_true, y_pred).ravel()
+    c_fn = ADR_MEDIO * LOS_MEDIO * (1 - reventa)
+    return fp * c_fp + fn * c_fn
+
+print(f"Escenario base: C_FN = {ADR_MEDIO:.2f} € x {LOS_MEDIO:.2f} noches = {ADR_MEDIO*LOS_MEDIO:.2f} € (sin reventa); c_fp = 250 €")
+base = []
+for nombre, p in preds.items():
+    tn, fp, fn, tp = confusion_matrix(y_te, p).ravel()
+    base.append({'Modelo': nombre, 'FP': fp, 'FN': fn,
+                 'Costo estimado (€)': costo_errores(y_te, p)})
+display(pd.DataFrame(base).set_index('Modelo').round(0))
+
+# --- Bloque 8 (Celda de código 106) ---
+filas = []
+for reventa in [0.0, 0.25, 0.50, 0.75]:
+    for c_fp in [150, 250, 350]:
+        fila = {'Reventa (%)': int(reventa*100), 'c_fp (€)': c_fp,
+                'C_FN (€)': round(ADR_MEDIO * LOS_MEDIO * (1 - reventa), 2)}
+        for nombre, p in preds.items():
+            fila[nombre] = costo_errores(y_te, p, c_fp, reventa)
+        fila['Menor costo'] = min(preds, key=lambda n: fila[n])
+        filas.append(fila)
+
+sensibilidad = pd.DataFrame(filas)
+display(sensibilidad.round(0))
+print(sensibilidad['Menor costo'].value_counts())
+\end{lstlisting}
+
+\subsection{Fase 4.2: Modelado - Experimento 2 (GridSearchCV y ROC-AUC)}
+\label{sec:anexo_exp2}
+
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize, caption={Código completo: Fase 4.2: Modelado - Experimento 2 (GridSearchCV y ROC-AUC).}]
+# --- Bloque 1 (Celda de código 111) ---
+import time, joblib
+from sklearn.base import BaseEstimator, TransformerMixin
+from sklearn.model_selection import StratifiedKFold, GridSearchCV
+from sklearn.metrics import roc_curve
+
+os.makedirs('modelos', exist_ok=True)
+
+# Copias congeladas de los resultados del Experimento 1
+tabla_exp1  = tabla.copy()
+preds_exp1  = dict(preds)
+probas_exp1 = dict(probas)
+
+# --- Bloque 2 (Celda de código 113) ---
+X_tr_raw = df_clean.loc[X_tr.index, NUM + CAT].copy()
+X_te_raw = df_clean.loc[X_te.index, NUM + CAT].copy()
+
+assert X_tr_raw.index.equals(y_tr.index) and X_te_raw.index.equals(y_te.index)
+print(f"Entrenamiento: {X_tr_raw.shape} | Prueba: {X_te_raw.shape}")
+print(f"Sin agrupar: country {X_tr_raw['country'].nunique()} categorías, agent {X_tr_raw['agent'].nunique()}")
+
+# --- Bloque 3 (Celda de código 115) ---
+class AgrupadorTopN(BaseEstimator, TransformerMixin):
+    """Conserva las n categorías más frecuentes de cada columna y agrupa el resto en 'OTROS'.
+    El top-n se aprende en fit, es decir, solo con los datos de entrenamiento de cada fold."""
+
+    def __init__(self, columnas=None, n=20, etiqueta='OTROS'):
+        self.columnas = columnas
+        self.n = n
+        self.etiqueta = etiqueta
+
+    def fit(self, X, y=None):
+        cols = self.columnas if self.columnas is not None else ['country', 'agent']
+        self.top_ = {c: set(X[c].value_counts().head(self.n).index) for c in cols}
+        return self
+
+    def transform(self, X):
+        X = X.copy()
+        for c, keep in self.top_.items():
+            X[c] = X[c].where(X[c].isin(keep), self.etiqueta)
+        return X
+
+
+def crear_pipeline(clf):
+    """Misma preparación del Experimento 1, pero ajustada dentro de cada fold."""
+    prep = ColumnTransformer([
+        ('num', StandardScaler(), NUM),
+        ('cat', OneHotEncoder(handle_unknown='ignore', min_frequency=20), CAT)])
+    return Pipeline([('agrupar', AgrupadorTopN(columnas=['country', 'agent'], n=20)),
+                     ('prep', prep),
+                     ('clf', clf)])
+
+# --- Bloque 4 (Celda de código 117) ---
+config_exp1 = {
+    'Regresión Logística': LogisticRegression(max_iter=1000, class_weight='balanced', random_state=42),
+    'Árbol de Decisión':   DecisionTreeClassifier(max_depth=8, min_samples_leaf=50, random_state=42),
+    'Random Forest':       RandomForestClassifier(n_estimators=200, min_samples_leaf=2,
+                                                  n_jobs=-1, random_state=42),
+}
+
+filas = []
+for nombre, clf in config_exp1.items():
+    p_nuevo = crear_pipeline(clf).fit(X_tr_raw, y_tr).predict(X_te_raw)
+    filas.append({'Modelo': nombre,
+                  'F1 Experimento 1': f1_score(y_te, preds_exp1[nombre]),
+                  'F1 Pipeline nuevo': f1_score(y_te, p_nuevo),
+                  'Predicciones idénticas': bool((p_nuevo == preds_exp1[nombre]).all())})
+display(pd.DataFrame(filas).set_index('Modelo').round(4))
+
+# --- Bloque 5 (Celda de código 119) ---
+hiper_exp1 = {
+    'Regresión Logística': "C=1,0 (defecto), class_weight='balanced', max_iter=1000",
+    'Árbol de Decisión':   'max_depth=8, min_samples_leaf=50',
+    'Random Forest':       'n_estimators=200, min_samples_leaf=2, max_depth=None (defecto)',
+}
+
+resumen_exp1 = tabla_exp1[['Accuracy', 'Precision', 'Recall', 'F1-Score', 'ROC-AUC']].copy()
+resumen_exp1.insert(0, 'Hiperparámetros (manuales)', pd.Series(hiper_exp1))
+cm_exp1 = {n: confusion_matrix(y_te, p).ravel() for n, p in preds_exp1.items()}
+resumen_exp1[['VN', 'FP', 'FN', 'VP']] = pd.DataFrame(cm_exp1, index=['VN', 'FP', 'FN', 'VP']).T
+
+print('Partición 80/20 estratificada (random_state=42) | Modelo seleccionado: Random Forest')
+display(resumen_exp1.round(4))
+
+# --- Bloque 6 (Celda de código 121) ---
+import os, time, joblib
+from sklearn.model_selection import StratifiedKFold, GridSearchCV
+
+cv5 = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
+os.makedirs('modelos', exist_ok=True)
+
+def ejecutar_grid(nombre, clf, grilla, n_jobs=-1):
+    archivo = f'modelos/grid_{nombre}.joblib'
+    if os.path.exists(archivo):            # evita recalcular al hacer Restart & Run All
+        print('Cargado desde', archivo)
+        return joblib.load(archivo)
+    gs = GridSearchCV(crear_pipeline(clf), grilla, scoring='f1', cv=cv5,
+                      refit=True, n_jobs=n_jobs, return_train_score=True, verbose=1)
+    t0 = time.time()
+    gs.fit(X_tr_raw, y_tr)                  # SOLO entrenamiento
+    print(f'{nombre}: {len(gs.cv_results_["params"])} combinaciones x 5 folds '
+          f'en {(time.time()-t0)/60:.1f} min')
+    joblib.dump(gs, archivo, compress=3)
+    return gs
+
+# --- Bloque 7 (Celda de código 124) ---
+from sklearn.linear_model import LogisticRegression
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.ensemble import RandomForestClassifier
+
+grilla_lr = {'clf__C': [0.001, 0.01, 0.1, 1, 10, 100],
+             'clf__class_weight': [None, 'balanced']}                       # 12 combinaciones
+
+grilla_dt = {'clf__max_depth': [4, 8, 12, 16, 20, 25, None],
+             'clf__min_samples_leaf': [5, 10, 25, 50, 100],
+             'clf__class_weight': [None, 'balanced']}                       # 70 combinaciones
+
+grilla_rf = {'clf__max_depth': [10, 15, 20, 30, None],
+             'clf__class_weight': [None, 'balanced']}                       # 10 combinaciones
+
+# --- Bloque 8 (Celda de código 126) ---
+gs_lr = ejecutar_grid('regresion_logistica',
+                      LogisticRegression(max_iter=2000, random_state=42), grilla_lr)
+gs_dt = ejecutar_grid('arbol_decision',
+                      DecisionTreeClassifier(random_state=42), grilla_dt)
+gs_rf = ejecutar_grid('random_forest',
+                      RandomForestClassifier(n_estimators=200, min_samples_leaf=2,
+                                             random_state=42, n_jobs=1),
+                      grilla_rf, n_jobs=4)
+
+# --- Bloque 9 (Celda de código 128) ---
+filas = []
+for nombre, gs in [('Regresión Logística', gs_lr), ('Árbol de Decisión', gs_dt), ('Random Forest', gs_rf)]:
+    r = gs.cv_results_; i = gs.best_index_
+    filas.append({'Modelo': nombre,
+                  'Mejores hiperparámetros': {k.replace('clf__', ''): v for k, v in gs.best_params_.items()},
+                  'F1 CV medio': r['mean_test_score'][i],
+                  'Desv. CV': r['std_test_score'][i],
+                  'F1 train (CV)': r['mean_train_score'][i]})
+tabla_best = pd.DataFrame(filas)
+tabla_best['Brecha train-CV'] = tabla_best['F1 train (CV)'] - tabla_best['F1 CV medio']
+display(tabla_best.round(4))
+
+# Top 5 de cada grilla (para mostrar en el informe)
+for nombre, gs in [('LR', gs_lr), ('Árbol', gs_dt), ('RF', gs_rf)]:
+    r = pd.DataFrame(gs.cv_results_)
+    cols = [c for c in r if c.startswith('param_')] + ['mean_test_score', 'std_test_score', 'mean_train_score']
+    print(nombre); display(r.sort_values('rank_test_score')[cols].head(5).round(4))
+
+# --- Bloque 10 (Celda de código 131) ---
+fig, ax = plt.subplots(1, 3, figsize=(16, 4.2))
+r = pd.DataFrame(gs_lr.cv_results_).query("param_clf__class_weight == 'balanced'")
+ax[0].semilogx(r['param_clf__C'].astype(float), r['mean_test_score'], 'o-', label='CV')
+ax[0].semilogx(r['param_clf__C'].astype(float), r['mean_train_score'], 's--', label='Train')
+ax[0].set(title='LR (balanced)', xlabel='C', ylabel='F1')
+r = pd.DataFrame(gs_dt.cv_results_).query('param_clf__min_samples_leaf == 5 and param_clf__class_weight.isna()', engine='python')
+x = r['param_clf__max_depth'].fillna(40).astype(int)
+ax[1].plot(x, r['mean_test_score'], 'o-', label='CV'); ax[1].plot(x, r['mean_train_score'], 's--', label='Train')
+ax[1].set(title='Árbol (msl=5) - 40 = sin límite', xlabel='max_depth')
+r = pd.DataFrame(gs_rf.cv_results_).query("param_clf__class_weight == 'balanced'")
+x = r['param_clf__max_depth'].fillna(40).astype(int)
+ax[2].plot(x, r['mean_test_score'], 'o-', label='CV'); ax[2].plot(x, r['mean_train_score'], 's--', label='Train')
+ax[2].set(title='RF (balanced) - 40 = sin límite', xlabel='max_depth')
+for a in ax: a.legend(); a.grid(alpha=.3)
+plt.tight_layout(); guardar('curvas_validacion'); plt.show()
+
+# --- Bloque 11 (Celda de código 134) ---
+modelos_exp2 = {'Regresión Logística': gs_lr.best_estimator_,
+                'Árbol de Decisión': gs_dt.best_estimator_,
+                'Random Forest': gs_rf.best_estimator_}
+res2, preds2, probas2 = [], {}, {}
+for nombre, m in modelos_exp2.items():
+    p = m.predict(X_te_raw); pr = m.predict_proba(X_te_raw)[:, 1]
+    preds2[nombre], probas2[nombre] = p, pr
+    res2.append({'Modelo': nombre, 'Accuracy': accuracy_score(y_te, p),
+                 'Precision': precision_score(y_te, p), 'Recall': recall_score(y_te, p),
+                 'F1': f1_score(y_te, p), 'AUC': roc_auc_score(y_te, pr)})
+tabla_exp2 = pd.DataFrame(res2).set_index('Modelo')
+display(tabla_exp2.round(4))
+
+fig, ax = plt.subplots(1, 3, figsize=(15, 4.3))
+for a, (nombre, p) in zip(ax, preds2.items()):
+    ConfusionMatrixDisplay(confusion_matrix(y_te, p), display_labels=['No cancela', 'Cancela']).plot(ax=a, cmap='Blues', colorbar=False, values_format='d')
+    a.set_title(f'Exp. 2 - {nombre}')
+plt.tight_layout(); guardar('matrices_exp2'); plt.show()
+
+# --- Bloque 12 (Celda de código 136) ---
+from sklearn.metrics import roc_curve, roc_auc_score
+
+fig, ax = plt.subplots(figsize=(7, 6))
+for nombre, pr in probas2.items():                  # probabilidades de predict_proba (Exp. 2)
+    fpr, tpr, umbrales = roc_curve(y_te, pr)
+    auc = roc_auc_score(y_te, pr)
+    linea, = ax.plot(fpr, tpr, lw=2, label=f'{nombre} (AUC = {auc:.4f})')
+    # punto de operación con el umbral 0,50 que usa predict()
+    i = np.argmin(np.abs(umbrales - 0.5))
+    ax.scatter(fpr[i], tpr[i], color=linea.get_color(), s=60, zorder=3, edgecolor='k')
+ax.plot([0, 1], [0, 1], 'k--', lw=1, label='Clasificador aleatorio (AUC = 0,5)')
+ax.set(xlabel='Tasa de falsos positivos (1 − especificidad)',
+       ylabel='Tasa de verdaderos positivos (recall)',
+       title='Curvas ROC - Experimento 2 (conjunto de prueba)')
+ax.legend(loc='lower right'); ax.grid(alpha=.3)
+guardar('roc_exp2'); plt.show()
+
+# --- Bloque 13 (Celda de código 139) ---
+# preds_exp1 / probas_exp1 = copias congeladas del Experimento 1
+def metricas(y, p, pr):
+    return {'Accuracy': accuracy_score(y, p), 'Precision': precision_score(y, p),
+            'Recall': recall_score(y, p), 'F1': f1_score(y, p), 'AUC': roc_auc_score(y, pr)}
+
+filas = []
+for nombre in modelos_exp2:
+    filas.append({'Modelo': nombre, 'Experimento': 'Exp. 1 (manual)', **metricas(y_te, preds_exp1[nombre], probas_exp1[nombre])})
+    filas.append({'Modelo': nombre, 'Experimento': 'Exp. 2 (GridSearchCV)', **metricas(y_te, preds2[nombre], probas2[nombre])})
+comp = pd.DataFrame(filas).set_index(['Modelo', 'Experimento'])
+display(comp.round(4))
+
+# Comparación visual de las 4 métricas de clasificación (patrón del notebook 3.2 del curso)
+fig, axes = plt.subplots(1, 4, figsize=(16, 4.5), sharey=True)
+for ax, met in zip(axes, ['Accuracy', 'Precision', 'Recall', 'F1']):
+    comp[met].unstack().plot(kind='bar', ax=ax, rot=20, legend=(met == 'F1'))
+    ax.set_title(met)
+    ax.set_ylim(0.60, 0.95)
+    ax.grid(axis='y', alpha=0.3)
+axes[0].set_ylabel('Puntaje en Test')
+fig.suptitle('Comparación de métricas en Test: Experimento 1 vs. Experimento 2')
+plt.tight_layout()
+guardar('comparacion_metricas_exp1_exp2')
+plt.show()
+
+# --- Bloque 14 (Celda de código 141) ---
+for nombre, m in modelos_exp2.items():
+    print(f"{nombre:22s} F1 train={f1_score(y_tr, m.predict(X_tr_raw)):.4f}  "
+          f"CV={tabla_best.set_index('Modelo').loc[nombre, 'F1 CV medio']:.4f}  "
+          f"test={tabla_exp2.loc[nombre, 'F1']:.4f}")
+
+# --- Bloque 15 (Celda de código 144) ---
+# Agrupar reservas idénticas en predictores (NUM + CAT) para mantener todas sus copias en el mismo conjunto
+grp_id = df_clean.groupby(NUM + CAT, sort=False).ngroup()
+grp_y = df_clean.groupby(grp_id)['is_canceled'].mean().round().astype(int)
+
+g_tr, g_te = train_test_split(grp_y.index, test_size=0.20, random_state=42, stratify=grp_y)
+mask_tr = grp_id.isin(set(g_tr))
+mask_te = grp_id.isin(set(g_te))
+
+# Verificación estricta: cero perfiles idénticos compartidos entre entrenamiento y prueba
+assert len(set(grp_id[mask_tr]).intersection(set(grp_id[mask_te]))) == 0
+
+X_tr_g, y_tr_g = df_clean.loc[mask_tr, NUM + CAT], df_clean.loc[mask_tr, 'is_canceled']
+X_te_g, y_te_g = df_clean.loc[mask_te, NUM + CAT], df_clean.loc[mask_te, 'is_canceled']
+print(f"Grupos únicos: {grp_id.nunique():,} | Train agrupado: {len(X_tr_g):,} ({y_tr_g.mean():.4f}) | "
+      f"Test agrupado: {len(X_te_g):,} ({y_te_g.mean():.4f}) | Copias compartidas: 0")
+
+mods_e1 = {
+    'Regresión Logística': LogisticRegression(max_iter=1000, class_weight='balanced', random_state=42),
+    'Árbol de Decisión':   DecisionTreeClassifier(max_depth=8, min_samples_leaf=50, random_state=42),
+    'Random Forest':       RandomForestClassifier(n_estimators=200, min_samples_leaf=2, n_jobs=-1, random_state=42),
+}
+mods_e2 = {
+    'Regresión Logística': LogisticRegression(C=0.01, max_iter=1000, class_weight='balanced', random_state=42),
+    'Árbol de Decisión':   DecisionTreeClassifier(max_depth=20, min_samples_leaf=5, random_state=42),
+    'Random Forest':       RandomForestClassifier(n_estimators=200, min_samples_leaf=2, max_depth=None,
+                                                  class_weight='balanced', n_jobs=-1, random_state=42),
+}
+
+filas = []
+for nombre in mods_e2:
+    for exp_lbl, dic in [('Exp. 1', mods_e1), ('Exp. 2', mods_e2)]:
+        pipe_g = crear_pipeline(dic[nombre]).fit(X_tr_g, y_tr_g)
+        p_g = pipe_g.predict(X_te_g)
+        pr_g = pipe_g.predict_proba(X_te_g)[:, 1]
+        filas.append({
+            'Modelo': nombre, 'Experimento': exp_lbl,
+            'Accuracy': accuracy_score(y_te_g, p_g),
+            'Precision': precision_score(y_te_g, p_g, zero_division=0),
+            'Recall': recall_score(y_te_g, p_g, zero_division=0),
+            'F1 agrupado': f1_score(y_te_g, p_g, zero_division=0),
+            'AUC agrupado': roc_auc_score(y_te_g, pr_g)
+        })
+display(pd.DataFrame(filas).set_index(['Modelo', 'Experimento']).round(4))
+
+# --- Bloque 16 (Celda de código 147) ---
+# Comparación de costos estimados bajo los mismos supuestos de costos del Experimento 1 (C_FP = 250 €, C_FN = ADR_MEDIO * LOS_MEDIO sin reventa)
+filas_costo = []
+for nombre in modelos_exp2:
+    for exp_lbl, dic_pred in [('Exp. 1 (manual)', preds_exp1), ('Exp. 2 (GridSearchCV)', preds2)]:
+        tn, fp, fn, tp = confusion_matrix(y_te, dic_pred[nombre]).ravel()
+        filas_costo.append({
+            'Modelo': nombre,
+            'Experimento': exp_lbl,
+            'FP': fp,
+            'FN': fn,
+            'Costo estimado (€)': costo_errores(y_te, dic_pred[nombre])
+        })
+
+tabla_costos_comp = pd.DataFrame(filas_costo).set_index(['Modelo', 'Experimento'])
+display(tabla_costos_comp.round(0))
+
+# --- Bloque 17 (Celda de código 148) ---
+# Sensibilidad de costos en 12 escenarios: RF Exp. 1 vs. RF Exp. 2
+filas = []
+for reventa in [0.0, 0.25, 0.50, 0.75]:
+    for c_fp in [150, 250, 350]:
+        c1 = costo_errores(y_te, preds_exp1['Random Forest'], c_fp, reventa)
+        c2 = costo_errores(y_te, preds2['Random Forest'], c_fp, reventa)
+        filas.append({'Reventa (%)': int(reventa * 100), 'C_FP (€)': c_fp,
+                      'RF Exp. 1 (€)': c1, 'RF Exp. 2 (€)': c2,
+                      'Más barato': 'Exp. 2' if c2 < c1 else 'Exp. 1'})
+sens_rf = pd.DataFrame(filas)
+display(sens_rf.round(0))
+print(sens_rf['Más barato'].value_counts())
+\end{lstlisting}
+
+\subsection{Fase 4.3: Aprendizaje No Supervisado - Clustering (K-Means)}
+\label{sec:anexo_clu}
+
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize, caption={Código completo: Fase 4.3: Aprendizaje No Supervisado - Clustering (K-Means).}]
+# --- Bloque 1 (Celda de código 153) ---
+from sklearn.cluster import KMeans
+from sklearn.metrics import silhouette_score, calinski_harabasz_score
+from sklearn.decomposition import PCA
+
+df_clu = df_clean.copy()
+y_ref = df_clu.pop('is_canceled')      # se aparta: solo se usa DESPUÉS para describir
+
+VARS_CLU = ['lead_time', 'total_noches', 'total_huespedes',
+            'adr_por_persona', 'total_of_special_requests']
+VARS_LOG = ['lead_time', 'total_noches', 'total_huespedes']
+
+print(df_clu.shape)
+df_clu[VARS_CLU].describe().T
+
+# --- Bloque 2 (Celda de código 156) ---
+X_clu = df_clu[VARS_CLU].astype(float).copy()
+for c in VARS_LOG:
+    X_clu[c] = np.log1p(X_clu[c])
+
+scaler_clu = StandardScaler()
+Z = scaler_clu.fit_transform(X_clu)
+pd.DataFrame(Z, columns=VARS_CLU).describe().round(2)
+
+# --- Bloque 3 (Celda de código 158) ---
+filas = []
+for k in range(1, 11):
+    km = KMeans(n_clusters=k, n_init=10, random_state=42).fit(Z)
+    fila = {'k': k, 'SSE': km.inertia_}
+    if k > 1:
+        fila['silhouette'] = silhouette_score(Z, km.labels_, sample_size=10000, random_state=42)
+        fila['calinski'] = calinski_harabasz_score(Z, km.labels_)
+        fila['cluster_min_%'] = np.bincount(km.labels_).min() / len(Z) * 100
+    filas.append(fila)
+tabla_k = pd.DataFrame(filas).set_index('k')
+display(tabla_k.round(3))
+
+fig, ax = plt.subplots(1, 2, figsize=(13, 4.5))
+ax[0].plot(tabla_k.index, tabla_k['SSE'], marker='o')
+ax[0].axvline(4, ls='--', c='grey')
+ax[0].set(title='Método del codo (SSE / inercia)', xlabel='k', ylabel='SSE')
+ax[1].plot(tabla_k.index[1:], tabla_k['silhouette'][1:], marker='o', c='tab:orange')
+ax[1].axvline(4, ls='--', c='grey')
+ax[1].set(title='Coeficiente de Silhouette', xlabel='k', ylabel='Silhouette medio')
+plt.tight_layout(); guardar('codo_silhouette'); plt.show()
+
+# --- Bloque 4 (Celda de código 160) ---
+from sklearn.metrics import silhouette_samples
+
+km4 = KMeans(n_clusters=4, n_init=10, random_state=42)
+df_clu['cluster'] = km4.fit_predict(Z)
+
+# Cantidad de observaciones y proporción por cluster
+tamanos = pd.DataFrame({
+    'Registros': df_clu['cluster'].value_counts().sort_index(),
+    'Porcentaje (%)': (df_clu['cluster'].value_counts(normalize=True).sort_index() * 100).round(2)
+})
+display(tamanos)
+
+# Evaluación interna (3.6.4): Silhouette global y por cluster (muestra estratificada de 10.000) + Calinski-Harabasz
+idx = np.random.RandomState(42).choice(len(Z), 10000, replace=False)
+sil_global = silhouette_score(Z[idx], df_clu['cluster'].values[idx])
+ch_global = calinski_harabasz_score(Z, df_clu['cluster'].values)
+print(f"Silhouette global (n=10.000): {sil_global:.4f} | Calinski-Harabasz: {ch_global:,.2f}")
+
+sil_cluster = pd.Series(
+    silhouette_samples(Z[idx], df_clu['cluster'].values[idx])
+).groupby(df_clu['cluster'].values[idx]).mean()
+print("\nSilhouette medio por cluster:")
+print(sil_cluster.round(4))
+
+# --- Bloque 5 (Celda de código 162) ---
+perfil = df_clu.groupby('cluster').agg(
+    n=('lead_time', 'size'),
+    lead_time_med=('lead_time', 'median'),
+    noches_med=('total_noches', 'median'),
+    huespedes_med=('total_huespedes', 'median'),
+    adr_pp_med=('adr_por_persona', 'median'),
+    solicitudes_media=('total_of_special_requests', 'mean'),
+    familias_pct=('es_familia', 'mean'),
+    repetidores_pct=('is_repeated_guest', 'mean'),
+    resort_pct=('hotel', lambda s: (s == 'Resort Hotel').mean()),
+    non_refund_pct=('deposit_type', lambda s: (s == 'Non Refund').mean()),
+    duplicados_pct=('es_duplicado', 'mean'))
+perfil['pct_reservas'] = perfil['n'] / len(df_clu) * 100
+
+# La etiqueta se usa SOLO ahora, para describir (no participó en el clustering)
+perfil['tasa_cancelacion'] = y_ref.groupby(df_clu['cluster']).mean()
+perfil['pct_de_todas_las_cancelaciones'] = y_ref.groupby(df_clu['cluster']).sum() / y_ref.sum() * 100
+display(perfil.round(3))
+
+display(pd.crosstab(df_clu['cluster'], df_clu['market_segment'], normalize='index').round(3))
+
+# --- Bloque 6 (Celda de código 164) ---
+# (a) Proyección PCA 2D (solo para visualizar; el clustering se hizo en las 5 dimensiones)
+pca = PCA(n_components=2, random_state=42)
+P = pca.fit_transform(Z)
+print('Varianza explicada:', pca.explained_variance_ratio_.round(3), pca.explained_variance_ratio_.sum().round(3))
+m = np.random.RandomState(42).choice(len(P), 8000, replace=False)
+plt.figure(figsize=(7, 5.5))
+sc = plt.scatter(P[m, 0], P[m, 1], c=df_clu['cluster'].values[m], cmap='tab10', s=6, alpha=.6)
+plt.legend(*sc.legend_elements(), title='Cluster')
+plt.xlabel('PC1'); plt.ylabel('PC2'); plt.title('Clusters en PCA 2D (muestra de 8.000)')
+guardar('clusters_pca'); plt.show()
+
+# (b) Perfil estandarizado de cada cluster (centroides)
+centroides = pd.DataFrame(km4.cluster_centers_, columns=VARS_CLU)
+sns.heatmap(centroides, annot=True, fmt='.2f', cmap='RdBu_r', center=0)
+plt.title('Centroides estandarizados por cluster'); guardar('centroides'); plt.show()
+
+# (c) Tasa de cancelación por cluster
+perfil['tasa_cancelacion'].plot(kind='bar', color='tab:red')
+plt.axhline(y_ref.mean(), ls='--', c='grey', label=f'Media global {y_ref.mean():.1%}')
+plt.ylabel('Tasa de cancelación'); plt.legend(); plt.title('Cancelación por cluster (descriptivo)')
+guardar('cancelacion_cluster'); plt.show()
+\end{lstlisting}
+
+\subsection{Fase 5: Evaluación Global del Caso Semestral}
+\label{sec:anexo_eval}
+
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize, caption={Código completo: Fase 5: Evaluación Global del Caso Semestral.}]
+# --- Bloque 1 (Celda de código 167) ---
+# Contraste dinámico de los criterios de éxito del Parcial 1 contra Exp. 1 y Exp. 2 (Random Forest)
+rf_e1 = tabla_exp1.loc['Random Forest']
+rf_e2 = tabla_exp2.loc['Random Forest']
+
+criterios = pd.DataFrame([
+    {'Criterio (Parcial 1)': 'Recall ≥ 0,75',    'Exp. 1 (RF)': rf_e1['Recall'],    'Exp. 2 (RF final)': rf_e2['Recall'],    'Cumple Exp. 2': 'Sí' if rf_e2['Recall'] >= 0.75 else 'No'},
+    {'Criterio (Parcial 1)': 'Precision ≥ 0,70', 'Exp. 1 (RF)': rf_e1['Precision'], 'Exp. 2 (RF final)': rf_e2['Precision'], 'Cumple Exp. 2': 'Sí' if rf_e2['Precision'] >= 0.70 else 'No'},
+    {'Criterio (Parcial 1)': 'ROC-AUC ≥ 0,85',   'Exp. 1 (RF)': rf_e1['ROC-AUC'],   'Exp. 2 (RF final)': rf_e2['AUC'],       'Cumple Exp. 2': 'Sí' if rf_e2['AUC'] >= 0.85 else 'No'},
+    {'Criterio (Parcial 1)': 'F1-Score (Test)',    'Exp. 1 (RF)': rf_e1['F1-Score'],  'Exp. 2 (RF final)': rf_e2['F1'],        'Cumple Exp. 2': 'Optimizado'},
+]).set_index('Criterio (Parcial 1)')
+
+display(criterios.round(4))
+\end{lstlisting}
+
+
+\end{document}

@@ -1,0 +1,9 @@
+# Dependencias de terceros importadas en notebook/mly0100_jara_soto.ipynb
+# Entorno de ejecucion registrado en metadatos del notebook: Python 3.12.16
+numpy
+pandas
+matplotlib
+seaborn
+scikit-learn
+joblib
+ipython
